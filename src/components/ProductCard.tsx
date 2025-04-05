@@ -22,6 +22,12 @@ const ProductCard: FC<ProductCardProps> = ({ product }) => {
     }).format(price);
   };
 
+  // Helper function to safely capitalize the first letter of a string
+  const capitalize = (str?: string): string => {
+    if (!str) return 'N/A';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
   return (
     <Link to={`/product/${product.id}`}>
       <Card className="overflow-hidden h-full hover:shadow-md transition-shadow">
@@ -41,13 +47,13 @@ const ProductCard: FC<ProductCardProps> = ({ product }) => {
           <h3 className="font-semibold truncate text-navy-dark">{product.name}</h3>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <Badge variant="outline" className="text-xs">
-              {product.material.charAt(0).toUpperCase() + product.material.slice(1)}
+              {capitalize(product.material)}
             </Badge>
             <Badge variant="outline" className="text-xs">
               {product.karat}
             </Badge>
             <Badge variant="outline" className="text-xs bg-gray-50">
-              {product.category.charAt(0).toUpperCase() + product.category.slice(1)}
+              {capitalize(product.category)}
             </Badge>
           </div>
           <p className="text-xs text-gray-500 mt-1">
