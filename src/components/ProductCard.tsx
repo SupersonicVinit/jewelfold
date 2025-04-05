@@ -39,14 +39,20 @@ const ProductCard: FC<ProductCardProps> = ({ product }) => {
         </div>
         <CardContent className="pt-3">
           <h3 className="font-semibold truncate text-navy-dark">{product.name}</h3>
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
             <Badge variant="outline" className="text-xs">
               {product.material.charAt(0).toUpperCase() + product.material.slice(1)}
             </Badge>
             <Badge variant="outline" className="text-xs">
               {product.karat}
             </Badge>
+            <Badge variant="outline" className="text-xs bg-gray-50">
+              {product.category.charAt(0).toUpperCase() + product.category.slice(1)}
+            </Badge>
           </div>
+          <p className="text-xs text-gray-500 mt-1">
+            Weight: {product.weight}
+          </p>
         </CardContent>
         <CardFooter className="pt-0 pb-3 font-semibold text-gold">
           {product.priceOnRequest ? 'Price on Request' : formatPrice(product.price)}
