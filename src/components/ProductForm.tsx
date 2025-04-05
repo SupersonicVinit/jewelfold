@@ -2,7 +2,7 @@
 import { FC, useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ProductFormData, Material, Karat, ProductStatus, Gemstone, ProductImage, Certificate } from '@/types/product';
+import { ProductFormData, Material, Karat, ProductStatus, Gemstone, ProductImage, Certificate, ProductCategory } from '@/types/product';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,6 +33,7 @@ const ProductForm: FC<ProductFormProps> = ({
     material: initialData?.material || 'gold',
     weight: initialData?.weight || '',
     karat: initialData?.karat || '18K',
+    category: initialData?.category || 'ring',
     gemstones: initialData?.gemstones || [],
     certificates: initialData?.certificates || [],
     images: initialData?.images || [],
@@ -106,6 +107,31 @@ const ProductForm: FC<ProductFormProps> = ({
                   placeholder="Enter product name"
                   className="w-full"
                 />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium block mb-1">
+                  Product Category <span className="text-red-500">*</span>
+                </label>
+                <Select
+                  value={formData.category}
+                  onValueChange={(value) => updateField('category', value as ProductCategory)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select product category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ring">Ring</SelectItem>
+                    <SelectItem value="necklace">Necklace</SelectItem>
+                    <SelectItem value="bracelet">Bracelet</SelectItem>
+                    <SelectItem value="earring">Earring</SelectItem>
+                    <SelectItem value="pendant">Pendant</SelectItem>
+                    <SelectItem value="anklet">Anklet</SelectItem>
+                    <SelectItem value="brooch">Brooch</SelectItem>
+                    <SelectItem value="watch">Watch</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               
               <div>

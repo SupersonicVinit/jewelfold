@@ -2,6 +2,7 @@
 export type Material = 'gold' | 'silver' | 'platinum' | 'imitation';
 export type Karat = '10K' | '14K' | '18K' | '22K' | '24K' | 'N/A';
 export type ProductStatus = 'active' | 'inactive';
+export type ProductCategory = 'ring' | 'necklace' | 'bracelet' | 'earring' | 'pendant' | 'anklet' | 'brooch' | 'watch' | 'other';
 
 export interface Gemstone {
   name: string;
@@ -32,6 +33,7 @@ export interface Product {
   material: Material;
   weight: string;
   karat: Karat;
+  category: ProductCategory;
   gemstones: Gemstone[];
   certificates: Certificate[];
   images: ProductImage[];
@@ -48,6 +50,7 @@ export interface ProductFormData {
   material: Material;
   weight: string;
   karat: Karat;
+  category: ProductCategory;
   gemstones: Gemstone[];
   certificates: Certificate[];
   images: ProductImage[];

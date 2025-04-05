@@ -25,6 +25,7 @@ const EditProduct: FC = () => {
           material: product.material,
           weight: product.weight,
           karat: product.karat,
+          category: product.category || 'ring', // Default to 'ring' if category doesn't exist
           gemstones: product.gemstones,
           certificates: product.certificates,
           images: product.images,
