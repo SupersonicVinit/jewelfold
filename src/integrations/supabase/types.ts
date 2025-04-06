@@ -9,7 +9,150 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      product_certificates: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          product_id: string
+          url: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          product_id: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          product_id?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_certificates_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_gemstones: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          product_id: string
+          quality: string | null
+          quantity: number | null
+          weight: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          product_id: string
+          quality?: string | null
+          quantity?: number | null
+          weight?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          product_id?: string
+          quality?: string | null
+          quantity?: number | null
+          weight?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_gemstones_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_images: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          karat: string
+          material: string
+          name: string
+          price: number | null
+          price_on_request: boolean
+          status: string
+          updated_at: string
+          weight: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          karat: string
+          material: string
+          name: string
+          price?: number | null
+          price_on_request?: boolean
+          status?: string
+          updated_at?: string
+          weight: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          karat?: string
+          material?: string
+          name?: string
+          price?: number | null
+          price_on_request?: boolean
+          status?: string
+          updated_at?: string
+          weight?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

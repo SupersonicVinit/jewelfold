@@ -1,239 +1,463 @@
-
-import { Product, ProductFormData } from "@/types/product";
+import { Product, ProductFormData, Certificate, ProductImage, Gemstone } from "@/types/product";
 import { generateId } from "@/utils/fileUtils";
+import { supabase } from "@/integrations/supabase/client";
 
-// Database configuration
-const DB_NAME = 'gem_vault_db';
-const DB_VERSION = 1;
-const STORE_NAME = 'products';
-
-// Initialize the database
-const initDB = (): Promise<IDBDatabase> => {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    
-    request.onerror = (event) => {
-      console.error('IndexedDB error:', event);
-      reject('Error opening database');
-    };
-    
-    request.onsuccess = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result;
-      resolve(db);
-    };
-    
-    request.onupgradeneeded = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result;
-      
-      // Create object store if it doesn't exist
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        store.createIndex('updatedAt', 'updatedAt', { unique: false });
-      }
-    };
-  });
-};
-
-// Save a product to the database
+// Save a product to Supabase
 export const saveProduct = async (productData: ProductFormData): Promise<Product> => {
-  const db = await initDB();
-  
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    
-    // Create a new product with ID and timestamps
-    const newProduct: Product = {
+  try {
+    // First upload any images to Supabase storage
+    const processedImages = await Promise.all(
+      productData.images.map(async (image) => {
+        if (image.file) {
+          const fileName = `${generateId()}-${image.file.name.replace(/\s+/g, '-')}`;
+          const { data, error } = await supabase.storage
+            .from('product_files')
+            .upload(fileName, image.file);
+
+          if (error) throw error;
+
+          const { data: urlData } = supabase.storage
+            .from('product_files')
+            .getPublicUrl(fileName);
+
+          return {
+            id: image.id,
+            url: urlData.publicUrl
+          };
+        }
+        return { id: image.id, url: image.url };
+      })
+    );
+
+    // Process certificates if any
+    const processedCertificates = await Promise.all(
+      productData.certificates.map(async (cert) => {
+        if (cert.file) {
+          const fileName = `certificates/${generateId()}-${cert.file.name.replace(/\s+/g, '-')}`;
+          const { data, error } = await supabase.storage
+            .from('product_files')
+            .upload(fileName, cert.file);
+
+          if (error) throw error;
+
+          const { data: urlData } = supabase.storage
+            .from('product_files')
+            .getPublicUrl(fileName);
+
+          return {
+            id: cert.id,
+            name: cert.name,
+            url: urlData.publicUrl
+          };
+        }
+        return { id: cert.id, name: cert.name, url: cert.url };
+      })
+    );
+
+    // Save product basic info
+    const { data: product, error } = await supabase
+      .from('products')
+      .insert({
+        name: productData.name,
+        description: productData.description,
+        price: productData.price,
+        price_on_request: productData.priceOnRequest,
+        material: productData.material,
+        weight: productData.weight,
+        karat: productData.karat,
+        category: productData.category,
+        status: productData.status
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    // Save product images
+    if (processedImages.length > 0) {
+      const { error: imagesError } = await supabase
+        .from('product_images')
+        .insert(
+          processedImages.map(image => ({
+            product_id: product.id,
+            url: image.url
+          }))
+        );
+      if (imagesError) throw imagesError;
+    }
+
+    // Save gemstones
+    if (productData.gemstones.length > 0) {
+      const { error: gemstonesError } = await supabase
+        .from('product_gemstones')
+        .insert(
+          productData.gemstones.map(gemstone => ({
+            product_id: product.id,
+            name: gemstone.name,
+            quantity: gemstone.quantity,
+            weight: gemstone.weight,
+            quality: gemstone.quality
+          }))
+        );
+      if (gemstonesError) throw gemstonesError;
+    }
+
+    // Save certificates
+    if (processedCertificates.length > 0) {
+      const { error: certificatesError } = await supabase
+        .from('product_certificates')
+        .insert(
+          processedCertificates.map(cert => ({
+            product_id: product.id,
+            name: cert.name,
+            url: cert.url
+          }))
+        );
+      if (certificatesError) throw certificatesError;
+    }
+
+    // Return the complete product
+    return {
       ...productData,
-      id: generateId(),
-      createdAt: new Date(),
-      updatedAt: new Date()
+      id: product.id,
+      createdAt: new Date(product.created_at),
+      updatedAt: new Date(product.updated_at),
+      images: processedImages.map(img => ({ 
+        id: img.id, 
+        url: img.url 
+      })),
+      certificates: processedCertificates
     };
-    
-    const request = store.add(newProduct);
-    
-    request.onsuccess = () => {
-      resolve(newProduct);
-    };
-    
-    request.onerror = (event) => {
-      console.error('Error saving product:', event);
-      reject('Failed to save product');
-    };
-    
-    transaction.oncomplete = () => {
-      db.close();
-    };
-  });
+  } catch (error) {
+    console.error('Error saving product:', error);
+    throw error;
+  }
 };
 
-// Get all products from the database
+// Get all products from Supabase
 export const getProducts = async (): Promise<Product[]> => {
-  const db = await initDB();
-  
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.getAll();
-    
-    request.onsuccess = () => {
-      const products = request.result as Product[];
-      
-      // Convert string dates to Date objects if needed
-      const formattedProducts = products.map(product => ({
-        ...product,
-        createdAt: new Date(product.createdAt),
-        updatedAt: new Date(product.updatedAt)
-      }));
-      
-      resolve(formattedProducts);
-    };
-    
-    request.onerror = (event) => {
-      console.error('Error getting products:', event);
-      reject('Failed to get products');
-    };
-    
-    transaction.oncomplete = () => {
-      db.close();
-    };
-  });
+  try {
+    // Fetch products
+    const { data: products, error } = await supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const enhancedProducts = await Promise.all(
+      products.map(async (product) => {
+        // Get images
+        const { data: images, error: imagesError } = await supabase
+          .from('product_images')
+          .select('*')
+          .eq('product_id', product.id);
+
+        if (imagesError) throw imagesError;
+
+        // Get gemstones
+        const { data: gemstones, error: gemstonesError } = await supabase
+          .from('product_gemstones')
+          .select('*')
+          .eq('product_id', product.id);
+
+        if (gemstonesError) throw gemstonesError;
+
+        // Get certificates
+        const { data: certificates, error: certificatesError } = await supabase
+          .from('product_certificates')
+          .select('*')
+          .eq('product_id', product.id);
+
+        if (certificatesError) throw certificatesError;
+
+        return {
+          id: product.id,
+          name: product.name,
+          description: product.description || '',
+          price: product.price,
+          priceOnRequest: product.price_on_request,
+          material: product.material as any,
+          weight: product.weight,
+          karat: product.karat as any,
+          category: product.category as any,
+          status: product.status as any,
+          createdAt: new Date(product.created_at),
+          updatedAt: new Date(product.updated_at),
+          images: images.map((img): ProductImage => ({
+            id: img.id,
+            url: img.url
+          })),
+          gemstones: gemstones.map((gem): Gemstone => ({
+            name: gem.name,
+            quantity: gem.quantity,
+            weight: gem.weight || undefined,
+            quality: gem.quality || undefined
+          })),
+          certificates: certificates.map((cert): Certificate => ({
+            id: cert.id,
+            name: cert.name,
+            url: cert.url || undefined
+          }))
+        };
+      })
+    );
+
+    return enhancedProducts;
+  } catch (error) {
+    console.error('Error getting products:', error);
+    throw error;
+  }
 };
 
 // Get a product by ID
 export const getProductById = async (id: string): Promise<Product | undefined> => {
-  const db = await initDB();
-  
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.get(id);
-    
-    request.onsuccess = () => {
-      const product = request.result as Product | undefined;
-      
-      if (product) {
-        // Convert string dates to Date objects if needed
-        const formattedProduct = {
-          ...product,
-          createdAt: new Date(product.createdAt),
-          updatedAt: new Date(product.updatedAt)
-        };
-        
-        resolve(formattedProduct);
-      } else {
-        resolve(undefined);
+  try {
+    // Fetch product
+    const { data: product, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return undefined; // Product not found
       }
+      throw error;
+    }
+
+    // Get images
+    const { data: images, error: imagesError } = await supabase
+      .from('product_images')
+      .select('*')
+      .eq('product_id', product.id);
+
+    if (imagesError) throw imagesError;
+
+    // Get gemstones
+    const { data: gemstones, error: gemstonesError } = await supabase
+      .from('product_gemstones')
+      .select('*')
+      .eq('product_id', product.id);
+
+    if (gemstonesError) throw gemstonesError;
+
+    // Get certificates
+    const { data: certificates, error: certificatesError } = await supabase
+      .from('product_certificates')
+      .select('*')
+      .eq('product_id', product.id);
+
+    if (certificatesError) throw certificatesError;
+
+    return {
+      id: product.id,
+      name: product.name,
+      description: product.description || '',
+      price: product.price,
+      priceOnRequest: product.price_on_request,
+      material: product.material as any,
+      weight: product.weight,
+      karat: product.karat as any,
+      category: product.category as any,
+      status: product.status as any,
+      createdAt: new Date(product.created_at),
+      updatedAt: new Date(product.updated_at),
+      images: images.map((img): ProductImage => ({
+        id: img.id,
+        url: img.url
+      })),
+      gemstones: gemstones.map((gem): Gemstone => ({
+        name: gem.name,
+        quantity: gem.quantity,
+        weight: gem.weight || undefined,
+        quality: gem.quality || undefined
+      })),
+      certificates: certificates.map((cert): Certificate => ({
+        id: cert.id,
+        name: cert.name,
+        url: cert.url || undefined
+      }))
     };
-    
-    request.onerror = (event) => {
-      console.error('Error getting product by ID:', event);
-      reject('Failed to get product');
-    };
-    
-    transaction.oncomplete = () => {
-      db.close();
-    };
-  });
+  } catch (error) {
+    console.error('Error getting product by ID:', error);
+    throw error;
+  }
 };
 
 // Update a product
 export const updateProduct = async (id: string, productData: ProductFormData): Promise<Product | null> => {
-  const db = await initDB();
-  
-  return new Promise(async (resolve, reject) => {
-    // First check if the product exists
-    try {
-      const existingProduct = await getProductById(id);
-      
-      if (!existingProduct) {
-        resolve(null);
-        return;
+  try {
+    // Check if product exists
+    const { data: existingProduct, error: fetchError } = await supabase
+      .from('products')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (fetchError) {
+      if (fetchError.code === 'PGRST116') {
+        return null; // Product not found
       }
-      
-      const transaction = db.transaction([STORE_NAME], 'readwrite');
-      const store = transaction.objectStore(STORE_NAME);
-      
-      // Update the product with new data
-      const updatedProduct: Product = {
-        ...existingProduct,
-        ...productData,
-        id, // Ensure the ID doesn't change
-        updatedAt: new Date()
-      };
-      
-      const request = store.put(updatedProduct);
-      
-      request.onsuccess = () => {
-        resolve(updatedProduct);
-      };
-      
-      request.onerror = (event) => {
-        console.error('Error updating product:', event);
-        reject('Failed to update product');
-      };
-      
-      transaction.oncomplete = () => {
-        db.close();
-      };
-    } catch (error) {
-      reject(error);
+      throw fetchError;
     }
-  });
+
+    // Process images, uploading any new ones
+    const processedImages = await Promise.all(
+      productData.images.map(async (image) => {
+        if (image.file) {
+          const fileName = `${generateId()}-${image.file.name.replace(/\s+/g, '-')}`;
+          const { data, error } = await supabase.storage
+            .from('product_files')
+            .upload(fileName, image.file);
+
+          if (error) throw error;
+
+          const { data: urlData } = supabase.storage
+            .from('product_files')
+            .getPublicUrl(fileName);
+
+          return {
+            id: image.id,
+            url: urlData.publicUrl
+          };
+        }
+        return { id: image.id, url: image.url };
+      })
+    );
+
+    // Process certificates
+    const processedCertificates = await Promise.all(
+      productData.certificates.map(async (cert) => {
+        if (cert.file) {
+          const fileName = `certificates/${generateId()}-${cert.file.name.replace(/\s+/g, '-')}`;
+          const { data, error } = await supabase.storage
+            .from('product_files')
+            .upload(fileName, cert.file);
+
+          if (error) throw error;
+
+          const { data: urlData } = supabase.storage
+            .from('product_files')
+            .getPublicUrl(fileName);
+
+          return {
+            id: cert.id,
+            name: cert.name,
+            url: urlData.publicUrl
+          };
+        }
+        return { id: cert.id, name: cert.name, url: cert.url };
+      })
+    );
+
+    // Update product basic info
+    const { data: product, error } = await supabase
+      .from('products')
+      .update({
+        name: productData.name,
+        description: productData.description,
+        price: productData.price,
+        price_on_request: productData.priceOnRequest,
+        material: productData.material,
+        weight: productData.weight,
+        karat: productData.karat,
+        category: productData.category,
+        status: productData.status,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    // Delete existing images, gemstones, and certificates
+    await Promise.all([
+      supabase.from('product_images').delete().eq('product_id', id),
+      supabase.from('product_gemstones').delete().eq('product_id', id),
+      supabase.from('product_certificates').delete().eq('product_id', id)
+    ]);
+
+    // Insert new images
+    if (processedImages.length > 0) {
+      const { error: imagesError } = await supabase
+        .from('product_images')
+        .insert(
+          processedImages.map(image => ({
+            product_id: id,
+            url: image.url
+          }))
+        );
+      if (imagesError) throw imagesError;
+    }
+
+    // Insert new gemstones
+    if (productData.gemstones.length > 0) {
+      const { error: gemstonesError } = await supabase
+        .from('product_gemstones')
+        .insert(
+          productData.gemstones.map(gemstone => ({
+            product_id: id,
+            name: gemstone.name,
+            quantity: gemstone.quantity,
+            weight: gemstone.weight,
+            quality: gemstone.quality
+          }))
+        );
+      if (gemstonesError) throw gemstonesError;
+    }
+
+    // Insert new certificates
+    if (processedCertificates.length > 0) {
+      const { error: certificatesError } = await supabase
+        .from('product_certificates')
+        .insert(
+          processedCertificates.map(cert => ({
+            product_id: id,
+            name: cert.name,
+            url: cert.url
+          }))
+        );
+      if (certificatesError) throw certificatesError;
+    }
+
+    // Return the complete updated product
+    return {
+      ...productData,
+      id,
+      createdAt: new Date(product.created_at),
+      updatedAt: new Date(product.updated_at),
+      images: processedImages.map(img => ({ 
+        id: img.id, 
+        url: img.url 
+      })),
+      certificates: processedCertificates
+    };
+  } catch (error) {
+    console.error('Error updating product:', error);
+    throw error;
+  }
 };
 
 // Delete a product
 export const deleteProduct = async (id: string): Promise<boolean> => {
-  const db = await initDB();
-  
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.delete(id);
+  try {
+    const { error } = await supabase.from('products').delete().eq('id', id);
     
-    request.onsuccess = () => {
-      resolve(true);
-    };
+    if (error) throw error;
     
-    request.onerror = (event) => {
-      console.error('Error deleting product:', event);
-      reject('Failed to delete product');
-    };
-    
-    transaction.oncomplete = () => {
-      db.close();
-    };
-  });
+    return true;
+  } catch (error) {
+    console.error('Error deleting product:', error);
+    throw error;
+  }
 };
 
-// Optional: Import existing data from localStorage to the database
+// Import data from IndexedDB to Supabase (optional migration function)
 export const importFromLocalStorage = async (): Promise<void> => {
-  const STORAGE_KEY = 'gem_vault_products';
-  const productsJson = localStorage.getItem(STORAGE_KEY);
-  
-  if (!productsJson) return;
-  
-  try {
-    const products = JSON.parse(productsJson) as Product[];
-    const db = await initDB();
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    
-    // Add each product to the database
-    for (const product of products) {
-      store.add({
-        ...product,
-        createdAt: new Date(product.createdAt),
-        updatedAt: new Date(product.updatedAt)
-      });
-    }
-    
-    transaction.oncomplete = () => {
-      // Optionally clear localStorage after successful import
-      // localStorage.removeItem(STORAGE_KEY);
-      db.close();
-    };
-  } catch (error) {
-    console.error('Error importing from localStorage:', error);
-  }
+  // This function is no longer needed as we've migrated to Supabase
+  // But we'll keep it as a placeholder to maintain compatibility
+  return;
 };
