@@ -1,5 +1,5 @@
 
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ProductFormData } from '@/types/product';
@@ -8,17 +8,20 @@ import { saveProduct } from '@/services/productService';
 
 const AddProduct: FC = () => {
   const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
-  const handleSubmit = (data: ProductFormData) => {
+  const handleSubmit = async (data: ProductFormData) => {
+    setIsSubmitting(true);
+    
     try {
-      // In a real app, this would be an API call
-      saveProduct(data);
-      
+      await saveProduct(data);
       toast.success('Product added successfully');
       navigate('/');
     } catch (error) {
       console.error('Error saving product:', error);
       toast.error('Failed to add product. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
   
@@ -31,7 +34,7 @@ const AddProduct: FC = () => {
         </p>
       </div>
       
-      <ProductForm onSubmit={handleSubmit} />
+      <ProductForm onSubmit={handleSubmit} isLoading={isSubmitting} />
     </div>
   );
 };

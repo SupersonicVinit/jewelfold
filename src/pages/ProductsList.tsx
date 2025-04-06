@@ -1,7 +1,7 @@
 
 import { FC, useEffect, useState } from 'react';
 import { Product } from '@/types/product';
-import { getProducts } from '@/services/productService';
+import { getProducts, importFromLocalStorage } from '@/services/productService';
 import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
@@ -12,10 +12,14 @@ const ProductsList: FC = () => {
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
-    // Load products from local storage
+    // Load products from database
     const loadProducts = async () => {
       try {
-        const fetchedProducts = getProducts();
+        // First attempt to import any existing localStorage data to IndexedDB
+        await importFromLocalStorage();
+        
+        // Then fetch products from IndexedDB
+        const fetchedProducts = await getProducts();
         setProducts(fetchedProducts);
       } catch (error) {
         console.error('Error loading products:', error);

@@ -11,44 +11,63 @@ const EditProduct: FC = () => {
   const navigate = useNavigate();
   const [initialData, setInitialData] = useState<ProductFormData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   useEffect(() => {
     if (id) {
-      const product = getProductById(id);
+      const fetchProduct = async () => {
+        try {
+          const product = await getProductById(id);
+          
+          if (product) {
+            const formData: ProductFormData = {
+              name: product.name,
+              description: product.description || '',
+              price: product.price,
+              priceOnRequest: product.priceOnRequest,
+              material: product.material,
+              weight: product.weight,
+              karat: product.karat,
+              category: product.category || 'ring', // Default to 'ring' if category doesn't exist
+              gemstones: product.gemstones,
+              certificates: product.certificates,
+              images: product.images,
+              status: product.status,
+            };
+            
+            setInitialData(formData);
+          }
+        } catch (error) {
+          console.error('Error fetching product:', error);
+          toast.error('Failed to load product details');
+        } finally {
+          setLoading(false);
+        }
+      };
       
-      if (product) {
-        const formData: ProductFormData = {
-          name: product.name,
-          description: product.description || '',
-          price: product.price,
-          priceOnRequest: product.priceOnRequest,
-          material: product.material,
-          weight: product.weight,
-          karat: product.karat,
-          category: product.category || 'ring', // Default to 'ring' if category doesn't exist
-          gemstones: product.gemstones,
-          certificates: product.certificates,
-          images: product.images,
-          status: product.status,
-        };
-        
-        setInitialData(formData);
-      }
-      
-      setLoading(false);
+      fetchProduct();
     }
   }, [id]);
 
-  const handleSubmit = (data: ProductFormData) => {
+  const handleSubmit = async (data: ProductFormData) => {
     if (!id) return;
     
+    setIsSubmitting(true);
+    
     try {
-      updateProduct(id, data);
-      toast.success('Product updated successfully');
-      navigate(`/product/${id}`);
+      const result = await updateProduct(id, data);
+      
+      if (result) {
+        toast.success('Product updated successfully');
+        navigate(`/product/${id}`);
+      } else {
+        toast.error('Failed to update product');
+      }
     } catch (error) {
       console.error('Error updating product:', error);
       toast.error('Failed to update product. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -90,6 +109,7 @@ const EditProduct: FC = () => {
       <ProductForm 
         initialData={initialData} 
         onSubmit={handleSubmit} 
+        isLoading={isSubmitting}
       />
     </div>
   );

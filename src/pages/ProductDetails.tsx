@@ -14,26 +14,46 @@ const ProductDetails: FC = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [copySuccess, setCopySuccess] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   
   useEffect(() => {
     if (id) {
-      const fetchedProduct = getProductById(id);
-      setProduct(fetchedProduct || null);
-      setLoading(false);
+      const fetchProduct = async () => {
+        try {
+          const fetchedProduct = await getProductById(id);
+          setProduct(fetchedProduct || null);
+        } catch (error) {
+          console.error('Error fetching product:', error);
+          toast.error('Failed to load product details');
+        } finally {
+          setLoading(false);
+        }
+      };
+      
+      fetchProduct();
     }
   }, [id]);
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!product) return;
     
     if (window.confirm('Are you sure you want to delete this product?')) {
-      const success = deleteProduct(product.id);
+      setDeleting(true);
       
-      if (success) {
-        toast.success('Product deleted successfully');
-        navigate('/');
-      } else {
-        toast.error('Failed to delete product');
+      try {
+        const success = await deleteProduct(product.id);
+        
+        if (success) {
+          toast.success('Product deleted successfully');
+          navigate('/');
+        } else {
+          toast.error('Failed to delete product');
+        }
+      } catch (error) {
+        console.error('Error deleting product:', error);
+        toast.error('An error occurred while deleting the product');
+      } finally {
+        setDeleting(false);
       }
     }
   };
@@ -77,7 +97,7 @@ const ProductDetails: FC = () => {
         </p>
         <p className="text-muted-foreground mb-6">
           This may happen when opening a shared link on a new device. 
-          Products are currently stored locally in your browser.
+          Products are currently stored in the browser's database.
         </p>
         <Button onClick={() => navigate('/')}>Browse Available Products</Button>
       </div>
