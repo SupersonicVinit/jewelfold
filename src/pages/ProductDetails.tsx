@@ -5,7 +5,7 @@ import { Product } from '@/types/product';
 import { getProductById, deleteProduct } from '@/services/productService';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Pencil, Trash2, ArrowLeft, FileText } from 'lucide-react';
+import { Pencil, Trash2, ArrowLeft, FileText, Share } from 'lucide-react';
 import { toast } from 'sonner';
 
 const ProductDetails: FC = () => {
@@ -13,6 +13,7 @@ const ProductDetails: FC = () => {
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [copySuccess, setCopySuccess] = useState(false);
   
   useEffect(() => {
     if (id) {
@@ -37,6 +38,26 @@ const ProductDetails: FC = () => {
     }
   };
 
+  // Share functionality
+  const handleShareClick = () => {
+    const shareLink = `${window.location.origin}/product/${id}`;
+    
+    if (navigator.share) {
+      navigator.share({
+        title: product?.name || 'Product Details',
+        url: shareLink,
+      }).catch(err => console.error('Error sharing:', err));
+    } else {
+      navigator.clipboard.writeText(shareLink).then(() => {
+        setCopySuccess(true);
+        toast.success('Link copied to clipboard!');
+        setTimeout(() => setCopySuccess(false), 2000);
+      }).catch(() => {
+        toast.error('Failed to copy link');
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="py-12 text-center">
@@ -47,13 +68,18 @@ const ProductDetails: FC = () => {
   }
 
   if (!product) {
+    // Special handling for shared links without product data
     return (
       <div className="py-12 text-center">
         <h2 className="text-2xl font-serif mb-2">Product not found</h2>
-        <p className="text-muted-foreground mb-6">
+        <p className="text-muted-foreground mb-4">
           The product you are looking for does not exist or has been removed.
         </p>
-        <Button onClick={() => navigate('/')}>Back to Products</Button>
+        <p className="text-muted-foreground mb-6">
+          This may happen when opening a shared link on a new device. 
+          Products are currently stored locally in your browser.
+        </p>
+        <Button onClick={() => navigate('/')}>Browse Available Products</Button>
       </div>
     );
   }
@@ -68,13 +94,21 @@ const ProductDetails: FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center mb-6">
+      <div className="flex items-center justify-between mb-6">
         <Button
           variant="ghost"
           onClick={() => navigate('/')}
           className="mr-2"
         >
           <ArrowLeft size={16} className="mr-1" /> Back
+        </Button>
+        
+        <Button 
+          variant="outline"
+          onClick={handleShareClick}
+          className={copySuccess ? 'bg-green-50 border-green-200' : ''}
+        >
+          <Share size={16} className="mr-1" /> {copySuccess ? 'Copied!' : 'Share'}
         </Button>
       </div>
 
