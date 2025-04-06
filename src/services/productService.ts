@@ -1,3 +1,4 @@
+
 import { Product, ProductFormData, Certificate, ProductImage, Gemstone } from "@/types/product";
 import { generateId } from "@/utils/fileUtils";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,6 +73,7 @@ export const saveProduct = async (productData: ProductFormData): Promise<Product
       .single();
 
     if (error) throw error;
+    if (!product) throw new Error("Failed to create product");
 
     // Save product images
     if (processedImages.length > 0) {
@@ -144,6 +146,7 @@ export const getProducts = async (): Promise<Product[]> => {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
+    if (!products) return [];
 
     const enhancedProducts = await Promise.all(
       products.map(async (product) => {
@@ -184,21 +187,21 @@ export const getProducts = async (): Promise<Product[]> => {
           status: product.status as any,
           createdAt: new Date(product.created_at),
           updatedAt: new Date(product.updated_at),
-          images: images.map((img): ProductImage => ({
+          images: images ? images.map((img): ProductImage => ({
             id: img.id,
             url: img.url
-          })),
-          gemstones: gemstones.map((gem): Gemstone => ({
+          })) : [],
+          gemstones: gemstones ? gemstones.map((gem): Gemstone => ({
             name: gem.name,
             quantity: gem.quantity,
             weight: gem.weight || undefined,
             quality: gem.quality || undefined
-          })),
-          certificates: certificates.map((cert): Certificate => ({
+          })) : [],
+          certificates: certificates ? certificates.map((cert): Certificate => ({
             id: cert.id,
             name: cert.name,
             url: cert.url || undefined
-          }))
+          })) : []
         };
       })
     );
@@ -226,6 +229,8 @@ export const getProductById = async (id: string): Promise<Product | undefined> =
       }
       throw error;
     }
+
+    if (!product) return undefined;
 
     // Get images
     const { data: images, error: imagesError } = await supabase
@@ -264,21 +269,21 @@ export const getProductById = async (id: string): Promise<Product | undefined> =
       status: product.status as any,
       createdAt: new Date(product.created_at),
       updatedAt: new Date(product.updated_at),
-      images: images.map((img): ProductImage => ({
+      images: images ? images.map((img): ProductImage => ({
         id: img.id,
         url: img.url
-      })),
-      gemstones: gemstones.map((gem): Gemstone => ({
+      })) : [],
+      gemstones: gemstones ? gemstones.map((gem): Gemstone => ({
         name: gem.name,
         quantity: gem.quantity,
         weight: gem.weight || undefined,
         quality: gem.quality || undefined
-      })),
-      certificates: certificates.map((cert): Certificate => ({
+      })) : [],
+      certificates: certificates ? certificates.map((cert): Certificate => ({
         id: cert.id,
         name: cert.name,
         url: cert.url || undefined
-      }))
+      })) : []
     };
   } catch (error) {
     console.error('Error getting product by ID:', error);
@@ -302,6 +307,8 @@ export const updateProduct = async (id: string, productData: ProductFormData): P
       }
       throw fetchError;
     }
+
+    if (!existingProduct) return null;
 
     // Process images, uploading any new ones
     const processedImages = await Promise.all(
@@ -372,6 +379,7 @@ export const updateProduct = async (id: string, productData: ProductFormData): P
       .single();
 
     if (error) throw error;
+    if (!product) throw new Error("Failed to update product");
 
     // Delete existing images, gemstones, and certificates
     await Promise.all([
