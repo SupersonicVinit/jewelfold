@@ -64,10 +64,11 @@ const Quotations: FC = () => {
           // Merge product names into quotation data
           const enrichedQuotations = quotesData.map(quote => ({
             ...quote,
-            product_name: productMap.get(quote.product_id) || 'Unknown Product'
+            product_name: productMap.get(quote.product_id) || 'Unknown Product',
+            status: quote.status as QuotationStatus
           }));
 
-          setQuotations(enrichedQuotations);
+          setQuotations(enrichedQuotations as Quotation[]);
         } else {
           setQuotations([]);
         }

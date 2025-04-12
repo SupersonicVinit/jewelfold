@@ -2,8 +2,8 @@
 import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Layout } from '@/components/Layout';
-import { Package, MessageSquareDollar, Plus } from 'lucide-react';
+import Layout from '@/components/Layout';
+import { Package, MessageSquare, Plus } from 'lucide-react';
 
 const Index: FC = () => {
   return (
@@ -20,7 +20,7 @@ const Index: FC = () => {
             </Button>
             <Button asChild variant="outline">
               <Link to="/quotations">
-                <MessageSquareDollar className="mr-2 h-4 w-4" /> Quotation Requests
+                <MessageSquare className="mr-2 h-4 w-4" /> Quotation Requests
               </Link>
             </Button>
             <Button asChild>
@@ -50,7 +50,7 @@ const Index: FC = () => {
             className="border rounded-lg p-6 hover:border-primary hover:shadow-md transition-all flex items-center"
           >
             <div className="mr-4 bg-primary/10 p-3 rounded-full">
-              <MessageSquareDollar className="h-6 w-6 text-primary" />
+              <MessageSquare className="h-6 w-6 text-primary" />
             </div>
             <div>
               <h2 className="text-lg font-medium mb-1">Quotations</h2>
