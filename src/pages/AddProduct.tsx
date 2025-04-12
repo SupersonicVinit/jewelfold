@@ -1,10 +1,10 @@
 
 import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import { ProductFormData } from '@/types/product';
 import ProductForm from '@/components/ProductForm';
 import { saveProduct } from '@/services/productService';
+import { toast } from "@/hooks/use-toast";
 
 const AddProduct: FC = () => {
   const navigate = useNavigate();
@@ -15,11 +15,19 @@ const AddProduct: FC = () => {
     
     try {
       await saveProduct(data);
-      toast.success('Product added successfully');
+      toast({
+        title: "Success",
+        description: "Product added successfully",
+        variant: "default"
+      });
       navigate('/');
     } catch (error) {
       console.error('Error saving product:', error);
-      toast.error('Failed to add product. Please try again.');
+      toast({
+        title: "Error",
+        description: "Failed to add product. Please try again.",
+        variant: "destructive"
+      });
     } finally {
       setIsSubmitting(false);
     }
