@@ -36,7 +36,7 @@ const ProductCard: FC<ProductCardProps> = ({ product }) => {
   };
   
   // Generate share link and details
-  const productLink = `${window.location.origin}/product/${product.id}`;
+  const productLink = `${window.location.origin}/shared/product/${product.id}`;
   const productName = product.name;
   const shareMessage = `Check out this ${capitalize(product.category)}: ${productName}`;
   

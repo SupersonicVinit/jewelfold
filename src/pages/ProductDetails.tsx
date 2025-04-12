@@ -60,7 +60,8 @@ const ProductDetails: FC = () => {
 
   // Share functionality
   const handleShareClick = () => {
-    const shareLink = `${window.location.origin}/product/${id}`;
+    // Using /shared/product/ path instead of /product/
+    const shareLink = `${window.location.origin}/shared/product/${id}`;
     
     if (navigator.share) {
       navigator.share({
