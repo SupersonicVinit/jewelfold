@@ -49,14 +49,14 @@ const SharedProduct: FC = () => {
     );
   }
 
-  if (!product) {
+  if (product && product.status !== 'active') {
     return (
       <div className="py-12">
         <Alert variant="destructive" className="mb-6">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Product Unavailable</AlertTitle>
           <AlertDescription>
-            This product is currently inactive or has been removed and cannot be viewed.
+            This product is currently inactive and cannot be shared.
           </AlertDescription>
         </Alert>
         <Button onClick={() => navigate('/')}>Browse Available Products</Button>

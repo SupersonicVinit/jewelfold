@@ -153,53 +153,6 @@ export type Database = {
         }
         Relationships: []
       }
-      quotation_requests: {
-        Row: {
-          created_at: string
-          customer_mobile: string
-          customer_name: string
-          id: string
-          notes: string | null
-          product_id: string
-          quantity: number
-          size: string | null
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          customer_mobile: string
-          customer_name: string
-          id?: string
-          notes?: string | null
-          product_id: string
-          quantity: number
-          size?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          customer_mobile?: string
-          customer_name?: string
-          id?: string
-          notes?: string | null
-          product_id?: string
-          quantity?: number
-          size?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quotation_requests_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
     }
     Views: {
       [_ in never]: never

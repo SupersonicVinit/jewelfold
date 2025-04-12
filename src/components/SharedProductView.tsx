@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
-import RequestQuoteForm from './RequestQuoteForm';
 
 interface SharedProductViewProps {
   product: Product | null;
@@ -105,11 +104,6 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => 
               <p className="text-muted-foreground">No images</p>
             </div>
           )}
-          
-          {/* Request Quote Form */}
-          {product.status === 'active' && (
-            <RequestQuoteForm productId={product.id} />
-          )}
         </div>
 
         {/* Product Details */}
@@ -187,12 +181,6 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => 
             <p className="text-sm text-muted-foreground">
               This is a shared view of the product. Contact the owner for more information.
             </p>
-            
-            {product.status !== 'active' && (
-              <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-md text-amber-800">
-                <p>This product is currently inactive and not available for quoting.</p>
-              </div>
-            )}
           </div>
         </div>
       </div>
