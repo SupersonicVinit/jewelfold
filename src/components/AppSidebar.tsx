@@ -1,7 +1,7 @@
 
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Package, MessageSquareQuote } from 'lucide-react';
+import { Package, MessageSquareQuote, FolderOpen } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -32,6 +32,15 @@ const AppSidebar: FC = () => {
                   <Link to="/">
                     <Package size={18} />
                     <span>Products</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive('/collections')}>
+                  <Link to="/collections">
+                    <FolderOpen size={18} />
+                    <span>Collections</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
