@@ -1,15 +1,17 @@
 
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCollectionById, getProductsInCollection } from '@/services/collectionService';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Edit, Loader2 } from 'lucide-react';
 import Layout from '@/components/Layout';
+import CollectionProductManager from '@/components/CollectionProductManager';
 
 const CollectionDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   
   const { data: collection, isLoading: collectionLoading, error: collectionError } = useQuery({
     queryKey: ['collection', id],
@@ -17,11 +19,16 @@ const CollectionDetails: React.FC = () => {
     enabled: !!id
   });
 
-  const { data: productIds, isLoading: productsLoading } = useQuery({
+  const { data: productIds, isLoading: productsLoading, refetch: refetchProducts } = useQuery({
     queryKey: ['collection-products', id],
     queryFn: () => (id ? getProductsInCollection(id) : []),
     enabled: !!id
   });
+
+  const handleProductsChange = () => {
+    refetchProducts();
+    queryClient.invalidateQueries({ queryKey: ['products'] });
+  };
 
   if (collectionLoading) {
     return (
@@ -93,24 +100,12 @@ const CollectionDetails: React.FC = () => {
         <div className="mt-8">
           <h2 className="text-xl font-semibold mb-4">Products in this Collection</h2>
           
-          {productsLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : productIds && productIds.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* We'll implement the product cards in a future step */}
-              <p className="text-muted-foreground col-span-full">
-                This collection contains {productIds.length} products.
-              </p>
-            </div>
-          ) : (
-            <div className="text-center py-8 border rounded-lg bg-muted/30">
-              <h3 className="font-medium mb-2">No products in this collection yet</h3>
-              <p className="text-muted-foreground">
-                Add products to this collection from the product details page.
-              </p>
-            </div>
+          {id && (
+            <CollectionProductManager
+              collectionId={id}
+              currentProductIds={productIds || []}
+              onProductsChange={handleProductsChange}
+            />
           )}
         </div>
       </div>
