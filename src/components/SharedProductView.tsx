@@ -1,10 +1,11 @@
 
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { Product } from '@/types/product';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import QuotationRequestForm from './QuotationRequestForm';
 
 interface SharedProductViewProps {
   product: Product | null;
@@ -13,6 +14,8 @@ interface SharedProductViewProps {
 
 const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => {
   const navigate = useNavigate();
+  const [showQuoteForm, setShowQuoteForm] = useState(false);
+  const [quoteSubmitted, setQuoteSubmitted] = useState(false);
   
   if (loading) {
     return (
@@ -51,6 +54,11 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => 
   const capitalize = (str?: string): string => {
     if (!str) return 'N/A';
     return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
+  const handleQuoteSuccess = () => {
+    setShowQuoteForm(false);
+    setQuoteSubmitted(true);
   };
 
   return (
@@ -178,9 +186,34 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => 
           )}
 
           <div className="pt-6 border-t">
-            <p className="text-sm text-muted-foreground">
-              This is a shared view of the product. Contact the owner for more information.
-            </p>
+            {quoteSubmitted ? (
+              <div className="bg-green-50 p-4 rounded-md border border-green-200">
+                <h3 className="text-green-800 font-medium">Quotation Request Submitted</h3>
+                <p className="text-green-700 mt-1">
+                  Thank you for your interest! We've received your quotation request and will get back to you shortly.
+                </p>
+              </div>
+            ) : showQuoteForm ? (
+              <div>
+                <h3 className="text-lg font-medium mb-4 font-serif">Request Quotation</h3>
+                <QuotationRequestForm 
+                  productId={product.id} 
+                  onSuccess={handleQuoteSuccess}
+                />
+              </div>
+            ) : (
+              <div>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Interested in this product? Request a quotation to get more information.
+                </p>
+                <Button 
+                  onClick={() => setShowQuoteForm(true)}
+                  className="w-full"
+                >
+                  Request Quotation
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </div>

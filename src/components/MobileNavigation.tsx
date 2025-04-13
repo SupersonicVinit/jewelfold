@@ -1,7 +1,7 @@
 
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Package } from 'lucide-react';
+import { Package, MessageSquareQuote } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const MobileNavigation: FC = () => {
@@ -22,6 +22,17 @@ const MobileNavigation: FC = () => {
       >
         <Package size={20} />
         <span className="text-xs mt-1">Products</span>
+      </Link>
+      
+      <Link 
+        to="/quotations" 
+        className={cn(
+          "flex flex-col items-center justify-center px-4 py-2 w-full transition-colors",
+          isActive('/quotations') ? "text-gold" : "text-muted-foreground"
+        )}
+      >
+        <MessageSquareQuote size={20} />
+        <span className="text-xs mt-1">Quotations</span>
       </Link>
     </div>
   );

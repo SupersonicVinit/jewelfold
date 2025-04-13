@@ -11,6 +11,7 @@ import AddProduct from "./pages/AddProduct";
 import ProductDetails from "./pages/ProductDetails";
 import EditProduct from "./pages/EditProduct";
 import SharedProduct from "./pages/SharedProduct";
+import Quotations from "./pages/Quotations";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ const App = () => {
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/edit-product/:id" element={<EditProduct />} />
               <Route path="/shared/product/:id" element={<SharedProduct />} />
+              <Route path="/quotations" element={<Quotations />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
