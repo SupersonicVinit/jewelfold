@@ -26,7 +26,9 @@ const CollectionForm: React.FC<CollectionFormProps> = ({
   onSubmit,
   isSubmitting,
 }) => {
-  const [coverImage, setCoverImage] = useState<File | null>(null);
+  const [coverImage, setCoverImage] = useState<File | null>(
+    initialData?.cover_image || null
+  );
   const [coverImagePreview, setCoverImagePreview] = useState<string | null>(
     initialData?.cover_image ? URL.createObjectURL(initialData.cover_image) : null
   );
@@ -40,8 +42,10 @@ const CollectionForm: React.FC<CollectionFormProps> = ({
   });
 
   const handleFormSubmit = (values: z.infer<typeof formSchema>) => {
+    // Make sure to include the name when submitting
     onSubmit({
-      ...values,
+      name: values.name, // Ensure name is always defined
+      description: values.description,
       cover_image: coverImage,
     });
   };
