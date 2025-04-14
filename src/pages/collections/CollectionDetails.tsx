@@ -1,17 +1,25 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCollectionById, getProductsInCollection } from '@/services/collectionService';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Loader2 } from 'lucide-react';
+import { ArrowLeft, Edit, Loader2, Link, Copy, Check } from 'lucide-react';
 import Layout from '@/components/Layout';
 import CollectionProductManager from '@/components/CollectionProductManager';
+import { toast } from 'sonner';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Input } from '@/components/ui/input';
 
 const CollectionDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [copied, setCopied] = useState(false);
   
   const { data: collection, isLoading: collectionLoading, error: collectionError } = useQuery({
     queryKey: ['collection', id],
@@ -28,6 +36,21 @@ const CollectionDetails: React.FC = () => {
   const handleProductsChange = () => {
     refetchProducts();
     queryClient.invalidateQueries({ queryKey: ['products'] });
+  };
+
+  const getShareableLink = () => {
+    return `${window.location.origin}/shared/collection/${id}`;
+  };
+
+  const handleCopyLink = () => {
+    const link = getShareableLink();
+    navigator.clipboard.writeText(link);
+    setCopied(true);
+    toast.success('Link copied to clipboard');
+    
+    setTimeout(() => {
+      setCopied(false);
+    }, 3000);
   };
 
   if (collectionLoading) {
@@ -70,13 +93,47 @@ const CollectionDetails: React.FC = () => {
         
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-semibold">{collection.name}</h1>
-          <Button 
-            variant="outline" 
-            onClick={() => navigate(`/collections/${id}/edit`)}
-          >
-            <Edit className="h-4 w-4 mr-2" />
-            Edit Collection
-          </Button>
+          <div className="flex gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="gap-1">
+                  <Link className="h-4 w-4" />
+                  Share
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80">
+                <div className="space-y-2">
+                  <h3 className="font-medium">Share Collection</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Share this collection with your customers
+                  </p>
+                  <div className="flex mt-2">
+                    <Input 
+                      value={getShareableLink()}
+                      readOnly 
+                    />
+                    <Button 
+                      size="sm" 
+                      className="ml-2" 
+                      onClick={handleCopyLink}
+                    >
+                      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Note: Only active products will be visible to customers.
+                  </p>
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Button 
+              variant="outline" 
+              onClick={() => navigate(`/collections/${id}/edit`)}
+            >
+              <Edit className="h-4 w-4 mr-2" />
+              Edit Collection
+            </Button>
+          </div>
         </div>
       </div>
       

@@ -1,0 +1,187 @@
+
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { getCollectionById, getProductsInCollection } from '@/services/collectionService';
+import { getProductById } from '@/services/productService';
+import { Product } from '@/types/product';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Eye, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+
+const SharedCollection: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+
+  // Fetch collection details
+  const { data: collection, isLoading: collectionLoading, error: collectionError } = useQuery({
+    queryKey: ['shared-collection', id],
+    queryFn: () => (id ? getCollectionById(id) : null),
+    enabled: !!id
+  });
+
+  // Fetch product IDs in this collection
+  const { data: productIds, isLoading: productIdsLoading } = useQuery({
+    queryKey: ['shared-collection-products', id],
+    queryFn: () => (id ? getProductsInCollection(id) : []),
+    enabled: !!id
+  });
+
+  // Fetch product details for each product ID
+  const { data: products, isLoading: productsLoading } = useQuery({
+    queryKey: ['shared-collection-product-details', productIds],
+    queryFn: async () => {
+      if (!productIds?.length) return [];
+      const productPromises = productIds.map(productId => getProductById(productId));
+      const fetchedProducts = await Promise.all(productPromises);
+      // Filter out undefined products and inactive products
+      return fetchedProducts.filter((product): product is Product => 
+        Boolean(product) && product.status === 'active'
+      );
+    },
+    enabled: !!productIds?.length
+  });
+
+  const isLoading = collectionLoading || productIdsLoading || productsLoading;
+
+  // Format price helper function
+  const formatPrice = (price?: number) => {
+    if (price === undefined) return '';
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(price);
+  };
+
+  // Safely capitalize the first letter of a string
+  const capitalize = (str?: string): string => {
+    if (!str) return 'N/A';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
+        <div className="flex justify-center items-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <span className="ml-2">Loading collection...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (collectionError || !collection) {
+    return (
+      <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
+        <div className="text-center py-10">
+          <h2 className="text-2xl font-bold text-destructive mb-4">Collection Not Found</h2>
+          <p className="text-muted-foreground mb-6">
+            The collection you're looking for doesn't exist or is no longer available.
+          </p>
+          <Button onClick={() => navigate('/')}>
+            Browse Products
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
+      <Button 
+        variant="ghost" 
+        className="gap-1 mb-6 pl-0" 
+        onClick={() => navigate('/')}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Home
+      </Button>
+      
+      <div className="mb-8">
+        <h1 className="text-3xl font-serif mb-2">{collection.name}</h1>
+        
+        {collection.description && (
+          <p className="text-muted-foreground mb-4">{collection.description}</p>
+        )}
+        
+        {collection.cover_image_url && (
+          <div className="w-full rounded-lg overflow-hidden h-60 mb-6">
+            <img 
+              src={collection.cover_image_url} 
+              alt={collection.name} 
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+      </div>
+      
+      {products && products.length > 0 ? (
+        <div>
+          <h2 className="text-2xl font-serif mb-6">Products in this Collection</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {products.map((product) => (
+              <Card key={product.id} className="overflow-hidden hover:shadow-md transition-shadow">
+                <div className="aspect-square relative overflow-hidden">
+                  {product.images.length > 0 ? (
+                    <img 
+                      src={product.images[0].url} 
+                      alt={product.name} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-muted flex items-center justify-center">
+                      No image
+                    </div>
+                  )}
+                </div>
+                
+                <CardContent className="p-4">
+                  <h3 className="font-semibold line-clamp-1 mb-1">{product.name}</h3>
+                  
+                  <div className="flex items-center gap-2 mt-1 flex-wrap">
+                    {product.material && (
+                      <Badge variant="outline">
+                        {capitalize(product.material)}
+                      </Badge>
+                    )}
+                    {product.karat && (
+                      <Badge variant="outline">{product.karat}</Badge>
+                    )}
+                  </div>
+                  
+                  <div className="flex justify-between items-center mt-4">
+                    <div className="font-medium text-gold">
+                      {product.priceOnRequest 
+                        ? 'Price on Request' 
+                        : formatPrice(product.price)
+                      }
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="gap-1"
+                      onClick={() => navigate(`/shared/product/${product.id}`)}
+                    >
+                      <Eye className="h-4 w-4" />
+                      View
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="text-center py-12 border rounded-lg">
+          <p className="text-muted-foreground">
+            There are no active products in this collection.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SharedCollection;
