@@ -19,9 +19,17 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash, Check, LayoutGrid, LayoutList } from 'lucide-react';
+import { Loader2, Plus, Trash, Check, LayoutGrid, LayoutList, PackagePlus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter
+} from '@/components/ui/sheet';
+import { Product } from '@/types/product';
 
 interface CollectionProductManagerProps {
   collectionId: string;
@@ -38,6 +46,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
   const [isAddingProduct, setIsAddingProduct] = useState<{ [key: string]: boolean }>({});
   const [isRemovingProduct, setIsRemovingProduct] = useState<{ [key: string]: boolean }>({});
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [isAddProductSheetOpen, setIsAddProductSheetOpen] = useState(false);
 
   // Get all available products
   const { data: allProducts, isLoading: productsLoading } = useQuery({
@@ -53,7 +62,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
       
       const productPromises = currentProductIds.map(id => getProductById(id));
       const products = await Promise.all(productPromises);
-      return products.filter(Boolean); // Remove any null results
+      return products.filter((product): product is Product => Boolean(product)); // Remove any null results with type guard
     },
     enabled: currentProductIds.length > 0
   });
@@ -229,7 +238,16 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Products in this Collection</CardTitle>
-          <ViewToggle />
+          <div className="flex items-center gap-2">
+            <ViewToggle />
+            <Button 
+              onClick={() => setIsAddProductSheetOpen(true)}
+              className="gap-2"
+            >
+              <PackagePlus className="h-4 w-4" />
+              Add Products
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {currentProductsLoading ? (
@@ -265,7 +283,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
                       <TableCell>
                         {product.priceOnRequest 
                           ? 'Price on Request' 
-                          : product.price ? `$${product.price.toFixed(2)}` : '-'}
+                          : product.price ? formatPrice(product.price) : '-'}
                       </TableCell>
                       <TableCell>
                         <Button
@@ -290,84 +308,99 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
           ) : (
             <div className="text-center py-8 border rounded-lg bg-muted/30">
               <p className="text-muted-foreground">
-                No products in this collection yet. Add products from below.
+                No products in this collection yet. Click 'Add Products' to add items to this collection.
               </p>
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Available Products Section */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Available Products</CardTitle>
-          <ViewToggle />
-        </CardHeader>
-        <CardContent>
-          {productsLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      {/* Add Products Sheet */}
+      <Sheet open={isAddProductSheetOpen} onOpenChange={setIsAddProductSheetOpen}>
+        <SheetContent className="w-full sm:max-w-lg md:max-w-xl lg:max-w-2xl">
+          <SheetHeader>
+            <SheetTitle>Add Products to Collection</SheetTitle>
+          </SheetHeader>
+          
+          <div className="mt-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-medium">Available Products</h3>
+              <ViewToggle />
             </div>
-          ) : availableProducts.length > 0 ? (
-            viewMode === 'grid' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {availableProducts.map((product) => (
-                  <ProductCard 
-                    key={product.id} 
-                    product={product} 
-                    isInCollection={false} 
-                  />
-                ))}
+            
+            {productsLoading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Product</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead className="w-[100px]">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+            ) : availableProducts.length > 0 ? (
+              viewMode === 'grid' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-y-auto max-h-[calc(85vh-8rem)]">
                   {availableProducts.map((product) => (
-                    <TableRow key={product.id}>
-                      <TableCell className="font-medium">{product.name}</TableCell>
-                      <TableCell>{product.category}</TableCell>
-                      <TableCell>
-                        {product.priceOnRequest 
-                          ? 'Price on Request' 
-                          : product.price ? `$${product.price.toFixed(2)}` : '-'}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-primary hover:bg-primary hover:text-primary-foreground"
-                          onClick={() => handleAddProduct(product.id)}
-                          disabled={isAddingProduct[product.id]}
-                        >
-                          {isAddingProduct[product.id] ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Plus className="h-4 w-4" />
-                          )}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                    <ProductCard 
+                      key={product.id} 
+                      product={product} 
+                      isInCollection={false} 
+                    />
                   ))}
-                </TableBody>
-              </Table>
-            )
-          ) : (
-            <div className="text-center py-8 border rounded-lg bg-muted/30">
-              <p className="text-muted-foreground">
-                All available products have been added to this collection.
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                </div>
+              ) : (
+                <div className="overflow-y-auto max-h-[calc(85vh-8rem)]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Product</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Price</TableHead>
+                        <TableHead className="w-[100px]">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {availableProducts.map((product) => (
+                        <TableRow key={product.id}>
+                          <TableCell className="font-medium">{product.name}</TableCell>
+                          <TableCell>{product.category}</TableCell>
+                          <TableCell>
+                            {product.priceOnRequest 
+                              ? 'Price on Request' 
+                              : product.price ? formatPrice(product.price) : '-'}
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-primary hover:bg-primary hover:text-primary-foreground"
+                              onClick={() => handleAddProduct(product.id)}
+                              disabled={isAddingProduct[product.id]}
+                            >
+                              {isAddingProduct[product.id] ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Plus className="h-4 w-4" />
+                              )}
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )
+            ) : (
+              <div className="text-center py-8 border rounded-lg bg-muted/30">
+                <p className="text-muted-foreground">
+                  All available products have been added to this collection.
+                </p>
+              </div>
+            )}
+          </div>
+          
+          <SheetFooter className="mt-4">
+            <Button onClick={() => setIsAddProductSheetOpen(false)} variant="outline">
+              Done
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
