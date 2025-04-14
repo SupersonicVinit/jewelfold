@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { 
-  getAllProducts,
+  getProducts,
   getProductById 
 } from '@/services/productService';
 import { 
@@ -40,7 +40,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
   // Get all available products
   const { data: allProducts, isLoading: productsLoading } = useQuery({
     queryKey: ['products'],
-    queryFn: getAllProducts
+    queryFn: getProducts
   });
 
   // Get current product details for those in the collection
@@ -133,7 +133,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>{product.category}</TableCell>
                     <TableCell>
-                      {product.price_on_request 
+                      {product.priceOnRequest 
                         ? 'Price on Request' 
                         : product.price ? `$${product.price.toFixed(2)}` : '-'}
                     </TableCell>
@@ -192,7 +192,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>{product.category}</TableCell>
                     <TableCell>
-                      {product.price_on_request 
+                      {product.priceOnRequest 
                         ? 'Price on Request' 
                         : product.price ? `$${product.price.toFixed(2)}` : '-'}
                     </TableCell>
