@@ -19,8 +19,9 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash, Check } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Loader2, Plus, Trash, Check, LayoutGrid, LayoutList } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 interface CollectionProductManagerProps {
   collectionId: string;
@@ -36,6 +37,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
   const { toast } = useToast();
   const [isAddingProduct, setIsAddingProduct] = useState<{ [key: string]: boolean }>({});
   const [isRemovingProduct, setIsRemovingProduct] = useState<{ [key: string]: boolean }>({});
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   // Get all available products
   const { data: allProducts, isLoading: productsLoading } = useQuery({
@@ -105,12 +107,129 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
     product => !currentProductIds.includes(product.id)
   ) || [];
 
+  // Helper function to format currency
+  const formatPrice = (price?: number) => {
+    if (price === undefined) return '';
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(price);
+  };
+
+  // Helper function to safely capitalize the first letter of a string
+  const capitalize = (str?: string): string => {
+    if (!str) return 'N/A';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
+  // Product card component for grid view
+  const ProductCard = ({ product, isInCollection = false }) => {
+    const imageUrl = product.images && product.images.length > 0 
+      ? product.images[0].url 
+      : '/placeholder.svg';
+
+    return (
+      <Card className="overflow-hidden h-full hover:shadow-md transition-shadow">
+        <div className="aspect-square relative overflow-hidden">
+          <img 
+            src={imageUrl} 
+            alt={product.name} 
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <CardContent className="pt-3">
+          <h3 className="font-semibold truncate text-navy-dark">{product.name}</h3>
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
+            {product.material && (
+              <Badge variant="outline" className="text-xs">
+                {capitalize(product.material)}
+              </Badge>
+            )}
+            {product.karat && (
+              <Badge variant="outline" className="text-xs">
+                {product.karat}
+              </Badge>
+            )}
+            {product.category && (
+              <Badge variant="outline" className="text-xs bg-gray-50">
+                {capitalize(product.category)}
+              </Badge>
+            )}
+          </div>
+          {product.weight && (
+            <p className="text-xs text-gray-500 mt-1">
+              Weight: {product.weight}
+            </p>
+          )}
+        </CardContent>
+        <CardFooter className="pt-0 pb-3 flex justify-between items-center">
+          <div className="font-semibold text-gold">
+            {product.priceOnRequest ? 'Price on Request' : 
+              product.price ? formatPrice(product.price) : '-'}
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={isInCollection ? 
+              "text-destructive hover:bg-destructive hover:text-destructive-foreground" : 
+              "text-primary hover:bg-primary hover:text-primary-foreground"}
+            onClick={() => isInCollection ? 
+              handleRemoveProduct(product.id) : 
+              handleAddProduct(product.id)}
+            disabled={isInCollection ? 
+              isRemovingProduct[product.id] : 
+              isAddingProduct[product.id]}
+          >
+            {isInCollection ? (
+              isRemovingProduct[product.id] ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Trash className="h-4 w-4" />
+              )
+            ) : (
+              isAddingProduct[product.id] ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Plus className="h-4 w-4" />
+              )
+            )}
+          </Button>
+        </CardFooter>
+      </Card>
+    );
+  };
+
+  // View toggle buttons
+  const ViewToggle = () => (
+    <div className="flex items-center gap-2 mb-4">
+      <Button 
+        variant={viewMode === 'grid' ? 'default' : 'outline'} 
+        size="sm" 
+        onClick={() => setViewMode('grid')}
+        className="gap-1"
+      >
+        <LayoutGrid className="h-4 w-4" />
+        Grid
+      </Button>
+      <Button 
+        variant={viewMode === 'table' ? 'default' : 'outline'} 
+        size="sm" 
+        onClick={() => setViewMode('table')}
+        className="gap-1"
+      >
+        <LayoutList className="h-4 w-4" />
+        Table
+      </Button>
+    </div>
+  );
+
   return (
     <div className="space-y-8">
       {/* Current Products Section */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Products in this Collection</CardTitle>
+          <ViewToggle />
         </CardHeader>
         <CardContent>
           {currentProductsLoading ? (
@@ -118,44 +237,56 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : currentProducts && currentProducts.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead className="w-[100px]">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            viewMode === 'grid' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {currentProducts.map((product) => (
-                  <TableRow key={product.id}>
-                    <TableCell className="font-medium">{product.name}</TableCell>
-                    <TableCell>{product.category}</TableCell>
-                    <TableCell>
-                      {product.priceOnRequest 
-                        ? 'Price on Request' 
-                        : product.price ? `$${product.price.toFixed(2)}` : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
-                        onClick={() => handleRemoveProduct(product.id)}
-                        disabled={isRemovingProduct[product.id]}
-                      >
-                        {isRemovingProduct[product.id] ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Trash className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  <ProductCard 
+                    key={product.id} 
+                    product={product} 
+                    isInCollection={true} 
+                  />
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Product</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Price</TableHead>
+                    <TableHead className="w-[100px]">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {currentProducts.map((product) => (
+                    <TableRow key={product.id}>
+                      <TableCell className="font-medium">{product.name}</TableCell>
+                      <TableCell>{product.category}</TableCell>
+                      <TableCell>
+                        {product.priceOnRequest 
+                          ? 'Price on Request' 
+                          : product.price ? `$${product.price.toFixed(2)}` : '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                          onClick={() => handleRemoveProduct(product.id)}
+                          disabled={isRemovingProduct[product.id]}
+                        >
+                          {isRemovingProduct[product.id] ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )
           ) : (
             <div className="text-center py-8 border rounded-lg bg-muted/30">
               <p className="text-muted-foreground">
@@ -168,8 +299,9 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
 
       {/* Available Products Section */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Available Products</CardTitle>
+          <ViewToggle />
         </CardHeader>
         <CardContent>
           {productsLoading ? (
@@ -177,44 +309,56 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : availableProducts.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead className="w-[100px]">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            viewMode === 'grid' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {availableProducts.map((product) => (
-                  <TableRow key={product.id}>
-                    <TableCell className="font-medium">{product.name}</TableCell>
-                    <TableCell>{product.category}</TableCell>
-                    <TableCell>
-                      {product.priceOnRequest 
-                        ? 'Price on Request' 
-                        : product.price ? `$${product.price.toFixed(2)}` : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-primary hover:bg-primary hover:text-primary-foreground"
-                        onClick={() => handleAddProduct(product.id)}
-                        disabled={isAddingProduct[product.id]}
-                      >
-                        {isAddingProduct[product.id] ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Plus className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                  <ProductCard 
+                    key={product.id} 
+                    product={product} 
+                    isInCollection={false} 
+                  />
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Product</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Price</TableHead>
+                    <TableHead className="w-[100px]">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {availableProducts.map((product) => (
+                    <TableRow key={product.id}>
+                      <TableCell className="font-medium">{product.name}</TableCell>
+                      <TableCell>{product.category}</TableCell>
+                      <TableCell>
+                        {product.priceOnRequest 
+                          ? 'Price on Request' 
+                          : product.price ? `$${product.price.toFixed(2)}` : '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-primary hover:bg-primary hover:text-primary-foreground"
+                          onClick={() => handleAddProduct(product.id)}
+                          disabled={isAddingProduct[product.id]}
+                        >
+                          {isAddingProduct[product.id] ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Plus className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )
           ) : (
             <div className="text-center py-8 border rounded-lg bg-muted/30">
               <p className="text-muted-foreground">
