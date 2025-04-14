@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getProducts, getProductById } from '@/services/productService';
@@ -5,30 +6,33 @@ import { addProductToCollection, removeProductFromCollection } from '@/services/
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash, Check, LayoutGrid, LayoutList, PackagePlus } from 'lucide-react';
+import { Loader2, Plus, Trash, Check, LayoutGrid, LayoutList, PackagePlus, Ban } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet';
 import { Product } from '@/types/product';
+
 interface CollectionProductManagerProps {
   collectionId: string;
   currentProductIds: string[];
   onProductsChange: () => void;
 }
+
 const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
   collectionId,
   currentProductIds,
   onProductsChange
 }) => {
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
+  
   const [isAddingProduct, setIsAddingProduct] = useState<{
     [key: string]: boolean;
   }>({});
+  
   const [isRemovingProduct, setIsRemovingProduct] = useState<{
     [key: string]: boolean;
   }>({});
+  
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [isAddProductSheetOpen, setIsAddProductSheetOpen] = useState(false);
 
@@ -55,6 +59,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
     },
     enabled: currentProductIds.length > 0
   });
+
   const handleAddProduct = async (productId: string) => {
     setIsAddingProduct(prev => ({
       ...prev,
@@ -81,6 +86,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
       }));
     }
   };
+
   const handleRemoveProduct = async (productId: string) => {
     setIsRemovingProduct(prev => ({
       ...prev,
@@ -132,9 +138,17 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
     isInCollection = false
   }) => {
     const imageUrl = product.images && product.images.length > 0 ? product.images[0].url : '/placeholder.svg';
-    return <Card className="overflow-hidden h-full hover:shadow-md transition-shadow">
+    const isInactive = product.status === 'inactive';
+
+    return (
+      <Card className="overflow-hidden h-full hover:shadow-md transition-shadow">
         <div className="aspect-square relative overflow-hidden">
           <img src={imageUrl} alt={product.name} className="w-full h-full object-cover" />
+          {isInactive && (
+            <div className="absolute inset-0 bg-gray-900/50 flex items-center justify-center">
+              <Badge variant="secondary" className="bg-gray-700 text-white">Inactive</Badge>
+            </div>
+          )}
         </div>
         <CardContent className="pt-3">
           <h3 className="font-semibold truncate text-navy-dark">{product.name}</h3>
@@ -157,18 +171,63 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
           <div className="font-semibold text-gold">
             {product.priceOnRequest ? 'Price on Request' : product.price ? formatPrice(product.price) : '-'}
           </div>
-          <Button variant="ghost" size="sm" className={isInCollection ? "text-destructive hover:bg-destructive hover:text-destructive-foreground" : "text-primary hover:bg-primary hover:text-primary-foreground"} onClick={() => isInCollection ? handleRemoveProduct(product.id) : handleAddProduct(product.id)} disabled={isInCollection ? isRemovingProduct[product.id] : isAddingProduct[product.id]}>
-            {isInCollection ? isRemovingProduct[product.id] ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash className="h-4 w-4" /> : isAddingProduct[product.id] ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-          </Button>
+          {isInCollection ? (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-destructive hover:bg-destructive hover:text-destructive-foreground" 
+              onClick={() => handleRemoveProduct(product.id)} 
+              disabled={isRemovingProduct[product.id]}
+            >
+              {isRemovingProduct[product.id] ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash className="h-4 w-4" />}
+            </Button>
+          ) : (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className={isInactive ? "text-muted-foreground" : "text-primary hover:bg-primary hover:text-primary-foreground"} 
+              onClick={() => !isInactive && handleAddProduct(product.id)} 
+              disabled={isAddingProduct[product.id] || isInactive}
+              title={isInactive ? "Cannot add inactive product" : "Add product"}
+            >
+              {isAddingProduct[product.id] ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : isInactive ? (
+                <Ban className="h-4 w-4" />
+              ) : (
+                <Plus className="h-4 w-4" />
+              )}
+            </Button>
+          )}
         </CardFooter>
-      </Card>;
+      </Card>
+    );
   };
 
   // View toggle buttons
-  const ViewToggle = () => <div className="flex items-center gap-2 mb-4">
-      
-      
-    </div>;
+  const ViewToggle = () => (
+    <div className="flex items-center gap-2 mb-4">
+      <Button 
+        variant={viewMode === 'grid' ? "secondary" : "outline"} 
+        size="sm" 
+        className="h-8 w-8 p-0" 
+        onClick={() => setViewMode('grid')}
+      >
+        <LayoutGrid className="h-4 w-4" />
+        <span className="sr-only">Grid view</span>
+      </Button>
+      <Button 
+        variant={viewMode === 'table' ? "secondary" : "outline"} 
+        size="sm" 
+        className="h-8 w-8 p-0" 
+        onClick={() => setViewMode('table')}
+      >
+        <LayoutList className="h-4 w-4" />
+        <span className="sr-only">Table view</span>
+      </Button>
+    </div>
+  );
+
   return <div className="space-y-8">
       {/* Current Products Section */}
       <Card>
@@ -192,6 +251,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
                   <TableRow>
                     <TableHead>Product</TableHead>
                     <TableHead>Category</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead>Price</TableHead>
                     <TableHead className="w-[100px]">Actions</TableHead>
                   </TableRow>
@@ -200,6 +260,13 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
                   {currentProducts.map(product => <TableRow key={product.id}>
                       <TableCell className="font-medium">{product.name}</TableCell>
                       <TableCell>{product.category}</TableCell>
+                      <TableCell>
+                        {product.status === 'inactive' ? (
+                          <Badge variant="secondary" className="bg-gray-700 text-white">Inactive</Badge>
+                        ) : (
+                          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Active</Badge>
+                        )}
+                      </TableCell>
                       <TableCell>
                         {product.priceOnRequest ? 'Price on Request' : product.price ? formatPrice(product.price) : '-'}
                       </TableCell>
@@ -241,6 +308,7 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
                       <TableRow>
                         <TableHead>Product</TableHead>
                         <TableHead>Category</TableHead>
+                        <TableHead>Status</TableHead>
                         <TableHead>Price</TableHead>
                         <TableHead className="w-[100px]">Actions</TableHead>
                       </TableRow>
@@ -250,11 +318,26 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
                           <TableCell className="font-medium">{product.name}</TableCell>
                           <TableCell>{product.category}</TableCell>
                           <TableCell>
+                            {product.status === 'inactive' ? (
+                              <Badge variant="secondary" className="bg-gray-700 text-white">Inactive</Badge>
+                            ) : (
+                              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Active</Badge>
+                            )}
+                          </TableCell>
+                          <TableCell>
                             {product.priceOnRequest ? 'Price on Request' : product.price ? formatPrice(product.price) : '-'}
                           </TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="sm" className="text-primary hover:bg-primary hover:text-primary-foreground" onClick={() => handleAddProduct(product.id)} disabled={isAddingProduct[product.id]}>
-                              {isAddingProduct[product.id] ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className={product.status === 'inactive' ? "text-muted-foreground" : "text-primary hover:bg-primary hover:text-primary-foreground"} 
+                              onClick={() => product.status === 'active' && handleAddProduct(product.id)} 
+                              disabled={isAddingProduct[product.id] || product.status === 'inactive'}
+                              title={product.status === 'inactive' ? "Cannot add inactive product" : "Add product"}
+                            >
+                              {isAddingProduct[product.id] ? <Loader2 className="h-4 w-4 animate-spin" /> : 
+                                product.status === 'inactive' ? <Ban className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                             </Button>
                           </TableCell>
                         </TableRow>)}
@@ -276,4 +359,5 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
       </Sheet>
     </div>;
 };
+
 export default CollectionProductManager;
