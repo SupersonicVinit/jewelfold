@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Collection } from '@/types/collection';
@@ -61,6 +60,7 @@ const CollectionCard: React.FC<CollectionCardProps> = ({ collection, onDelete })
   };
   
   return (
+    
     <Card 
       className="overflow-hidden cursor-pointer transition-all hover:shadow-md" 
       onClick={handleCardClick}

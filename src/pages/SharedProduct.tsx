@@ -59,13 +59,17 @@ const SharedProduct: FC = () => {
             This product is currently inactive and cannot be shared.
           </AlertDescription>
         </Alert>
-        <Button onClick={() => navigate('/')}>Browse Available Products</Button>
+        <Button onClick={() => navigate('/shared/collection')}>Browse Available Products</Button>
       </div>
     );
   }
 
   return (
-    <SharedProductView product={product} loading={loading} />
+    <SharedProductView 
+      product={product} 
+      loading={loading} 
+      isSharedView={true} 
+    />
   );
 };
 

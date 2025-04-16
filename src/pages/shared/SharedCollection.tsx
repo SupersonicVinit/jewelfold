@@ -8,7 +8,7 @@ import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Eye, Loader2 } from 'lucide-react';
+import { Eye, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const SharedCollection: React.FC = () => {
@@ -80,8 +80,8 @@ const SharedCollection: React.FC = () => {
           <p className="text-muted-foreground mb-6">
             The collection you're looking for doesn't exist or is no longer available.
           </p>
-          <Button onClick={() => navigate('/')}>
-            Browse Products
+          <Button onClick={() => navigate('/shared/collection')}>
+            Browse Other Collections
           </Button>
         </div>
       </div>
@@ -89,16 +89,7 @@ const SharedCollection: React.FC = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
-      <Button 
-        variant="ghost" 
-        className="gap-1 mb-6 pl-0" 
-        onClick={() => navigate('/')}
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Home
-      </Button>
-      
+    <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">      
       <div className="mb-8">
         <h1 className="text-3xl font-serif mb-2">{collection.name}</h1>
         

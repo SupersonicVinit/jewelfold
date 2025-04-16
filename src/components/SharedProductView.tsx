@@ -10,9 +10,10 @@ import QuotationRequestForm from './QuotationRequestForm';
 interface SharedProductViewProps {
   product: Product | null;
   loading: boolean;
+  isSharedView?: boolean;
 }
 
-const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => {
+const SharedProductView: FC<SharedProductViewProps> = ({ product, loading, isSharedView = false }) => {
   const navigate = useNavigate();
   const [showQuoteForm, setShowQuoteForm] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
@@ -37,7 +38,11 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => 
           This may happen when opening a shared link on a new device. 
           Products are stored in the database.
         </p>
-        <Button onClick={() => navigate('/')}>Browse Available Products</Button>
+        {isSharedView ? (
+          <Button onClick={() => navigate('/shared/collection')}>Browse Available Products</Button>
+        ) : (
+          <Button onClick={() => navigate('/')}>Browse Available Products</Button>
+        )}
       </div>
     );
   }
@@ -61,20 +66,31 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => 
     setQuoteSubmitted(true);
   };
 
+  // Determine where to navigate on back button press
+  const handleBackNavigation = () => {
+    if (isSharedView) {
+      navigate(-1); // Go back in history if coming from shared link
+    } else {
+      navigate('/'); // Go to home if internal view
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-6">
         <Button
           variant="ghost"
-          onClick={() => navigate('/')}
+          onClick={handleBackNavigation}
           className="mr-2"
         >
-          <ArrowLeft size={16} className="mr-1" /> Back to Products
+          <ArrowLeft size={16} className="mr-1" /> Back
         </Button>
         
-        <Badge variant="outline" className="px-3 py-1 bg-gray-50">
-          Shared Product
-        </Badge>
+        {isSharedView && (
+          <Badge variant="outline" className="px-3 py-1 bg-gray-50">
+            Shared Product
+          </Badge>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -119,12 +135,14 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading }) => 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-serif">{product.name}</h1>
-              <Badge
-                variant={product.status === 'active' ? 'default' : 'secondary'}
-                className={product.status === 'active' ? 'bg-green-100 text-green-800 hover:bg-green-100' : ''}
-              >
-                {product.status === 'active' ? 'Active' : 'Inactive'}
-              </Badge>
+              {!isSharedView && (
+                <Badge
+                  variant={product.status === 'active' ? 'default' : 'secondary'}
+                  className={product.status === 'active' ? 'bg-green-100 text-green-800 hover:bg-green-100' : ''}
+                >
+                  {product.status === 'active' ? 'Active' : 'Inactive'}
+                </Badge>
+              )}
             </div>
             
             <div className="flex items-center gap-2 mt-1">
