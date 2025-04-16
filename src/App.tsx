@@ -17,6 +17,7 @@ import NewCollection from "./pages/collections/NewCollection";
 import CollectionDetails from "./pages/collections/CollectionDetails";
 import EditCollection from "./pages/collections/EditCollection";
 import SharedCollection from "./pages/shared/SharedCollection";
+import SharedCollections from "./pages/shared/SharedCollections";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -35,6 +36,7 @@ const App = () => {
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/edit-product/:id" element={<EditProduct />} />
               <Route path="/shared/product/:id" element={<SharedProduct />} />
+              <Route path="/shared/collection" element={<SharedCollections />} />
               <Route path="/shared/collection/:id" element={<SharedCollection />} />
               <Route path="/quotations" element={<Quotations />} />
               <Route path="/collections" element={<Collections />} />

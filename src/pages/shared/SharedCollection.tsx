@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getCollectionById, getProductsInCollection } from '@/services/collectionService';
@@ -8,7 +8,7 @@ import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Eye, Loader2 } from 'lucide-react';
+import { Eye, Loader2, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 
 const SharedCollection: React.FC = () => {
@@ -89,7 +89,19 @@ const SharedCollection: React.FC = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">      
+    <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
+      {/* Navigation Button */}
+      <div className="mb-6">
+        <Button
+          variant="ghost"
+          className="gap-2"
+          onClick={() => navigate('/shared/collection')}
+        >
+          <ArrowLeft size={16} />
+          Back to Collections
+        </Button>
+      </div>
+      
       <div className="mb-8">
         <h1 className="text-3xl font-serif mb-2">{collection.name}</h1>
         
