@@ -2,7 +2,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getAllCollections } from '@/services/collectionService';
+import { getCollections } from '@/services/collectionService';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, ArrowRight } from 'lucide-react';
@@ -12,7 +12,7 @@ const SharedCollections: React.FC = () => {
 
   const { data: collections, isLoading } = useQuery({
     queryKey: ['shared-collections'],
-    queryFn: getAllCollections
+    queryFn: getCollections
   });
 
   if (isLoading) {
@@ -26,10 +26,10 @@ const SharedCollections: React.FC = () => {
     );
   }
 
-  const activeCollections = collections?.filter(collection => {
-    // Add any filter criteria for collections here if needed
-    return true; // Show all collections by default
-  }) || [];
+  const activeCollections = collections?.filter(collection => 
+    // Only show active collections
+    collection.status === 'active'
+  ) || [];
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">

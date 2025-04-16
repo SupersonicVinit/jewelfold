@@ -24,31 +24,29 @@ const queryClient = new QueryClient();
 
 const App = () => {
   return (
-    <React.StrictMode>
-      <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/add-product" element={<AddProduct />} />
-              <Route path="/product/:id" element={<ProductDetails />} />
-              <Route path="/edit-product/:id" element={<EditProduct />} />
-              <Route path="/shared/product/:id" element={<SharedProduct />} />
-              <Route path="/shared/collection" element={<SharedCollections />} />
-              <Route path="/shared/collection/:id" element={<SharedCollection />} />
-              <Route path="/quotations" element={<Quotations />} />
-              <Route path="/collections" element={<Collections />} />
-              <Route path="/collections/new" element={<NewCollection />} />
-              <Route path="/collections/:id" element={<CollectionDetails />} />
-              <Route path="/collections/:id/edit" element={<EditCollection />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/add-product" element={<AddProduct />} />
+            <Route path="/product/:id" element={<ProductDetails />} />
+            <Route path="/edit-product/:id" element={<EditProduct />} />
+            <Route path="/shared/product/:id" element={<SharedProduct />} />
+            <Route path="/shared/collection" element={<SharedCollections />} />
+            <Route path="/shared/collection/:id" element={<SharedCollection />} />
+            <Route path="/quotations" element={<Quotations />} />
+            <Route path="/collections" element={<Collections />} />
+            <Route path="/collections/new" element={<NewCollection />} />
+            <Route path="/collections/:id" element={<CollectionDetails />} />
+            <Route path="/collections/:id/edit" element={<EditCollection />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
         </TooltipProvider>
-      </QueryClientProvider>
-    </React.StrictMode>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 };
 
