@@ -26,10 +26,8 @@ const SharedCollections: React.FC = () => {
     );
   }
 
-  const activeCollections = collections?.filter(collection => 
-    // Only show active collections
-    collection.status === 'active'
-  ) || [];
+  // Show all available collections since we don't have a status field
+  const activeCollections = collections || [];
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
