@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -18,6 +17,7 @@ import CollectionDetails from "./pages/collections/CollectionDetails";
 import EditCollection from "./pages/collections/EditCollection";
 import SharedCollection from "./pages/shared/SharedCollection";
 import SharedCollections from "./pages/shared/SharedCollections";
+import Auth from "./pages/Auth";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -31,6 +31,7 @@ const App = () => {
           <Sonner />
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Auth />} />
             <Route path="/add-product" element={<AddProduct />} />
             <Route path="/product/:id" element={<ProductDetails />} />
             <Route path="/edit-product/:id" element={<EditProduct />} />
