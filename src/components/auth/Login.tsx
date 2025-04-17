@@ -7,37 +7,81 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
+import * as z from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface LoginProps {
   onSwitchMode: (mode: 'login' | 'signup' | 'reset') => void;
 }
 
-interface LoginFormData {
-  email: string;
-  password: string;
-}
+const loginSchema = z.object({
+  email: z.string().email('Please enter a valid email'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
 
 export const Login: React.FC<LoginProps> = ({ onSwitchMode }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [isResendingConfirmation, setIsResendingConfirmation] = useState(false);
+  const [emailNotConfirmed, setEmailNotConfirmed] = useState(false);
+  const [currentEmail, setCurrentEmail] = useState('');
   const { toast } = useToast();
   const navigate = useNavigate();
 
   const form = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
       password: '',
     },
   });
 
+  const resendConfirmationEmail = async () => {
+    if (!currentEmail) return;
+    
+    setIsResendingConfirmation(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: currentEmail,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Confirmation Email Sent',
+        description: 'Please check your email for the confirmation link.',
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to resend confirmation email',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsResendingConfirmation(false);
+    }
+  };
+
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
+    setEmailNotConfirmed(false);
+    setCurrentEmail(data.email);
+    
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password,
       });
 
-      if (error) throw error;
+      if (error) {
+        if (error.message.toLowerCase().includes('email not confirmed')) {
+          setEmailNotConfirmed(true);
+          throw new Error('Email not confirmed. Please check your inbox for the confirmation email or click "Resend" below.');
+        }
+        throw error;
+      }
 
       toast({
         title: 'Successfully logged in!',
@@ -92,6 +136,24 @@ export const Login: React.FC<LoginProps> = ({ onSwitchMode }) => {
           </Button>
         </form>
       </Form>
+      
+      {emailNotConfirmed && (
+        <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
+          <p className="text-sm text-yellow-800 mb-2">
+            Your email has not been confirmed yet. Please check your inbox for the confirmation email.
+          </p>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={resendConfirmationEmail} 
+            disabled={isResendingConfirmation}
+            className="w-full"
+          >
+            {isResendingConfirmation ? 'Sending...' : 'Resend Confirmation Email'}
+          </Button>
+        </div>
+      )}
+
       <div className="mt-4 text-center text-sm">
         <button 
           onClick={() => onSwitchMode('reset')} 
