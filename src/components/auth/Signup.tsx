@@ -7,17 +7,24 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
+import * as z from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface SignupProps {
   onSwitchMode: (mode: 'login' | 'signup' | 'reset') => void;
 }
 
-interface SignupFormData {
-  email: string;
-  password: string;
-  confirmPassword: string;
-  companyName: string;
-}
+const signupSchema = z.object({
+  email: z.string().email('Please enter a valid email'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  confirmPassword: z.string(),
+  companyName: z.string().min(1, 'Company name is required'),
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
+});
+
+type SignupFormData = z.infer<typeof signupSchema>;
 
 export const Signup: React.FC<SignupProps> = ({ onSwitchMode }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -25,6 +32,7 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchMode }) => {
   const navigate = useNavigate();
 
   const form = useForm<SignupFormData>({
+    resolver: zodResolver(signupSchema),
     defaultValues: {
       email: '',
       password: '',
@@ -34,17 +42,9 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchMode }) => {
   });
 
   const onSubmit = async (data: SignupFormData) => {
-    if (data.password !== data.confirmPassword) {
-      toast({
-        title: 'Password Mismatch',
-        description: 'Passwords do not match',
-        variant: 'destructive',
-      });
-      return;
-    }
-
     setIsLoading(true);
     try {
+      // Step 1: Sign up the user
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
@@ -57,15 +57,28 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchMode }) => {
 
       if (authError) throw authError;
 
+      // Step 2: Create the profile manually with UUID from auth
       if (authData.user) {
+        // Manual upsert to handle both insert and update cases
         const { error: profileError } = await supabase
           .from('profiles')
-          .insert({
+          .upsert({
             id: authData.user.id,
             company_name: data.companyName,
+          }, { 
+            onConflict: 'id',
+            ignoreDuplicates: false 
           });
 
-        if (profileError) throw profileError;
+        if (profileError) {
+          console.error("Profile creation error:", profileError);
+          toast({
+            title: 'Profile Error',
+            description: profileError.message || 'Could not create user profile',
+            variant: 'destructive',
+          });
+          // Continue anyway since the user was created
+        }
       }
 
       toast({
@@ -73,6 +86,7 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchMode }) => {
         description: 'Please check your email to confirm your account.',
       });
 
+      // Navigate to home page since the user is now logged in
       navigate('/');
     } catch (error: any) {
       toast({
