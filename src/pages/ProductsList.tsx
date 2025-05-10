@@ -6,10 +6,13 @@ import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { PlusCircle } from 'lucide-react';
+import ProductFilters, { ProductFiltersType } from '@/components/ProductFilters';
 
 const ProductsList: FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState<ProductFiltersType>({});
   
   useEffect(() => {
     // Load products from database
@@ -30,6 +33,55 @@ const ProductsList: FC = () => {
     
     loadProducts();
   }, []);
+
+  // Apply filters whenever products or filters change
+  useEffect(() => {
+    if (products.length === 0) {
+      setFilteredProducts([]);
+      return;
+    }
+
+    let result = [...products];
+
+    // Apply category filter
+    if (filters.category) {
+      result = result.filter(product => product.category === filters.category);
+    }
+
+    // Apply material filter
+    if (filters.material) {
+      result = result.filter(product => product.material === filters.material);
+    }
+
+    // Apply karat filter
+    if (filters.karat) {
+      result = result.filter(product => product.karat === filters.karat);
+    }
+
+    // Apply price range filter if implemented in the future
+    if (filters.priceRange) {
+      const [min, max] = filters.priceRange;
+      if (min !== undefined) {
+        result = result.filter(product => !product.priceOnRequest && (product.price || 0) >= min);
+      }
+      if (max !== undefined) {
+        result = result.filter(product => !product.priceOnRequest && (product.price || 0) <= max);
+      }
+    }
+
+    setFilteredProducts(result);
+  }, [products, filters]);
+
+  const handleFilterChange = (newFilters: ProductFiltersType) => {
+    setFilters(newFilters);
+  };
+
+  const resetFilters = () => {
+    setFilters({});
+  };
+
+  // Count active filters for the badge
+  const activeFilterCount = Object.values(filters).filter(value => value !== undefined).length;
 
   if (loading) {
     return (
@@ -61,6 +113,9 @@ const ProductsList: FC = () => {
     );
   }
 
+  // Show "no results" message when filters are active but no products match
+  const showNoResults = filteredProducts.length === 0 && activeFilterCount > 0;
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -73,11 +128,31 @@ const ProductsList: FC = () => {
         </Link>
       </div>
       
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {products.map(product => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      <ProductFilters 
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onResetFilters={resetFilters}
+        activeFilterCount={activeFilterCount}
+      />
+
+      {showNoResults ? (
+        <div className="text-center py-12 border rounded-lg">
+          <p className="text-muted-foreground">No products match your filters</p>
+          <Button 
+            variant="outline" 
+            className="mt-4" 
+            onClick={resetFilters}
+          >
+            Clear Filters
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {(activeFilterCount > 0 ? filteredProducts : products).map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
