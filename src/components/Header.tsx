@@ -2,6 +2,7 @@
 import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { SidebarTrigger } from './ui/sidebar';
+import { UserMenu } from './auth/UserMenu';
 
 const Header: FC = () => {
   return (
@@ -19,6 +20,8 @@ const Header: FC = () => {
             </h1>
           </Link>
         </div>
+        
+        <UserMenu />
       </div>
     </header>
   );
