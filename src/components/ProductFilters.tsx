@@ -100,14 +100,14 @@ const ProductFilters = ({
             <div className="space-y-2">
               <label className="text-sm font-medium">Category</label>
               <Select
-                value={filters.category || ''}
-                onValueChange={(value) => updateFilter('category', value || undefined)}
+                value={filters.category || "all-categories"}
+                onValueChange={(value) => updateFilter('category', value === "all-categories" ? undefined : value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Categories</SelectItem>
+                  <SelectItem value="all-categories">All Categories</SelectItem>
                   {categories.map((category) => (
                     <SelectItem key={category} value={category}>
                       {category.charAt(0).toUpperCase() + category.slice(1)}
@@ -121,14 +121,14 @@ const ProductFilters = ({
             <div className="space-y-2">
               <label className="text-sm font-medium">Material</label>
               <Select
-                value={filters.material || ''}
-                onValueChange={(value) => updateFilter('material', value || undefined)}
+                value={filters.material || "all-materials"}
+                onValueChange={(value) => updateFilter('material', value === "all-materials" ? undefined : value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="All Materials" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Materials</SelectItem>
+                  <SelectItem value="all-materials">All Materials</SelectItem>
                   {materials.map((material) => (
                     <SelectItem key={material} value={material}>
                       {material.charAt(0).toUpperCase() + material.slice(1)}
@@ -142,14 +142,14 @@ const ProductFilters = ({
             <div className="space-y-2">
               <label className="text-sm font-medium">Karat</label>
               <Select
-                value={filters.karat || ''}
-                onValueChange={(value) => updateFilter('karat', value || undefined)}
+                value={filters.karat || "all-karats"}
+                onValueChange={(value) => updateFilter('karat', value === "all-karats" ? undefined : value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="All Karats" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Karats</SelectItem>
+                  <SelectItem value="all-karats">All Karats</SelectItem>
                   {karats.map((karat) => (
                     <SelectItem key={karat} value={karat}>
                       {karat}
