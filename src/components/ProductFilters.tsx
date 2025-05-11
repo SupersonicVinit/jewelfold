@@ -33,10 +33,12 @@ const karats: Karat[] = [
   '10K', '14K', '18K', '22K', '24K', 'N/A'
 ];
 
+export type FilterValue<T> = T | 'all-categories' | 'all-materials' | 'all-karats';
+
 export type ProductFiltersType = {
-  category?: ProductCategory;
-  material?: Material;
-  karat?: Karat;
+  category?: FilterValue<ProductCategory>;
+  material?: FilterValue<Material>;
+  karat?: FilterValue<Karat>;
   priceRange?: [number | undefined, number | undefined];
 };
 

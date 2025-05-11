@@ -6,8 +6,8 @@ import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { Filter, PlusCircle } from 'lucide-react';
-import ProductFilters, { ProductFiltersType } from '@/components/ProductFilters';
-import { useWorkspace } from '@/hooks/useWorkspace';
+import ProductFilters, { ProductFiltersType, FilterValue } from '@/components/ProductFilters';
+import { useWorkspaceContext } from '@/context/WorkspaceProvider';
 
 const ProductsList: FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,7 +15,7 @@ const ProductsList: FC = () => {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<ProductFiltersType>({});
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const { currentWorkspace } = useWorkspace();
+  const { currentWorkspace } = useWorkspaceContext();
   
   useEffect(() => {
     // Load products from database
