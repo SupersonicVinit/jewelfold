@@ -120,21 +120,20 @@ const ProductsList: FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-serif">Your Products</h2>
-        <div className="flex items-center gap-2">
-          <ProductFilters 
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            onResetFilters={resetFilters}
-            activeFilterCount={activeFilterCount}
-          />
-          <Link to="/add-product">
-            <Button className="bg-gold hover:bg-gold-dark text-white">
-              <PlusCircle size={16} className="mr-2" />
-              Add Product
-            </Button>
-          </Link>
-        </div>
+        <Link to="/add-product">
+          <Button className="bg-gold hover:bg-gold-dark text-white">
+            <PlusCircle size={16} className="mr-2" />
+            Add Product
+          </Button>
+        </Link>
       </div>
+      
+      <ProductFilters 
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onResetFilters={resetFilters}
+        activeFilterCount={activeFilterCount}
+      />
 
       {showNoResults ? (
         <div className="text-center py-12 border rounded-lg">

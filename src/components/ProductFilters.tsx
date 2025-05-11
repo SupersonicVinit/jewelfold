@@ -61,114 +61,107 @@ const ProductFilters = ({
   };
 
   return (
-    <Collapsible
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      className="w-full"
-    >
-      <CollapsibleTrigger asChild>
-        <Button 
-          variant="outline" 
-          size="icon" 
-          className="relative"
-        >
-          <Filter size={18} />
-          {activeFilterCount > 0 && (
-            <Badge 
-              variant="destructive" 
-              className="absolute -top-2 -right-2 w-5 h-5 flex items-center justify-center p-0 text-xs"
-            >
-              {activeFilterCount}
-            </Badge>
-          )}
-          <span className="sr-only">Toggle filters</span>
-        </Button>
-      </CollapsibleTrigger>
-
-      <CollapsibleContent className="mt-4 border rounded-lg p-4">
-        <div className="flex items-center justify-between mb-4">
+    <div className="mb-6 border rounded-lg p-4">
+      <Collapsible
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        className="space-y-2"
+      >
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Filter size={18} className="text-muted-foreground" />
             <h3 className="text-lg font-medium">Filters</h3>
+            {activeFilterCount > 0 && (
+              <Badge variant="secondary">{activeFilterCount}</Badge>
+            )}
           </div>
           
-          {activeFilterCount > 0 && (
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={onResetFilters}
-            >
-              Reset
-            </Button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Category filter */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Category</label>
-            <Select
-              value={filters.category || "all-categories"}
-              onValueChange={(value) => updateFilter('category', value === "all-categories" ? undefined : value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="All Categories" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all-categories">All Categories</SelectItem>
-                {categories.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category.charAt(0).toUpperCase() + category.slice(1)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Material filter */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Material</label>
-            <Select
-              value={filters.material || "all-materials"}
-              onValueChange={(value) => updateFilter('material', value === "all-materials" ? undefined : value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="All Materials" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all-materials">All Materials</SelectItem>
-                {materials.map((material) => (
-                  <SelectItem key={material} value={material}>
-                    {material.charAt(0).toUpperCase() + material.slice(1)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Karat filter */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Karat</label>
-            <Select
-              value={filters.karat || "all-karats"}
-              onValueChange={(value) => updateFilter('karat', value === "all-karats" ? undefined : value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="All Karats" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all-karats">All Karats</SelectItem>
-                {karats.map((karat) => (
-                  <SelectItem key={karat} value={karat}>
-                    {karat}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex gap-2">
+            {activeFilterCount > 0 && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={onResetFilters}
+              >
+                Reset
+              </Button>
+            )}
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="sm">
+                {isOpen ? 'Hide' : 'Show'} Filters
+              </Button>
+            </CollapsibleTrigger>
           </div>
         </div>
-      </CollapsibleContent>
-    </Collapsible>
+
+        <CollapsibleContent className="space-y-4 pt-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Category filter */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Category</label>
+              <Select
+                value={filters.category || "all-categories"}
+                onValueChange={(value) => updateFilter('category', value === "all-categories" ? undefined : value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all-categories">All Categories</SelectItem>
+                  {categories.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category.charAt(0).toUpperCase() + category.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Material filter */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Material</label>
+              <Select
+                value={filters.material || "all-materials"}
+                onValueChange={(value) => updateFilter('material', value === "all-materials" ? undefined : value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="All Materials" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all-materials">All Materials</SelectItem>
+                  {materials.map((material) => (
+                    <SelectItem key={material} value={material}>
+                      {material.charAt(0).toUpperCase() + material.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Karat filter */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Karat</label>
+              <Select
+                value={filters.karat || "all-karats"}
+                onValueChange={(value) => updateFilter('karat', value === "all-karats" ? undefined : value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="All Karats" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all-karats">All Karats</SelectItem>
+                  {karats.map((karat) => (
+                    <SelectItem key={karat} value={karat}>
+                      {karat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
   );
 };
 
