@@ -3,6 +3,7 @@ import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { SidebarTrigger } from './ui/sidebar';
 import { UserMenu } from './auth/UserMenu';
+import { WorkspaceSelector } from './WorkspaceSelector';
 
 const Header: FC = () => {
   return (
@@ -21,7 +22,10 @@ const Header: FC = () => {
           </Link>
         </div>
         
-        <UserMenu />
+        <div className="flex items-center gap-3">
+          <WorkspaceSelector />
+          <UserMenu />
+        </div>
       </div>
     </header>
   );

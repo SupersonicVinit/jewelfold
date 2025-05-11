@@ -79,6 +79,8 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchMode }) => {
           });
           // Continue anyway since the user was created
         }
+        
+        // The workspace will be created automatically via the database trigger
       }
 
       toast({
@@ -174,4 +176,4 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchMode }) => {
       </div>
     </div>
   );
-};
+}

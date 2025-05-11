@@ -21,6 +21,7 @@ import SharedCollections from "./pages/shared/SharedCollections";
 import Auth from "./pages/Auth";
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AccountSettings } from './components/auth/AccountSettings';
+import { WorkspaceProvider } from './context/WorkspaceProvider';
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -32,23 +33,25 @@ const App = () => {
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <Routes>
-            <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
-            <Route path="/add-product" element={<ProtectedRoute><AddProduct /></ProtectedRoute>} />
-            <Route path="/product/:id" element={<ProtectedRoute><ProductDetails /></ProtectedRoute>} />
-            <Route path="/edit-product/:id" element={<ProtectedRoute><EditProduct /></ProtectedRoute>} />
-            <Route path="/shared/product/:id" element={<SharedProduct />} />
-            <Route path="/shared/collection" element={<SharedCollections />} />
-            <Route path="/shared/collection/:id" element={<SharedCollection />} />
-            <Route path="/quotations" element={<ProtectedRoute><Quotations /></ProtectedRoute>} />
-            <Route path="/collections" element={<ProtectedRoute><Collections /></ProtectedRoute>} />
-            <Route path="/collections/new" element={<ProtectedRoute><NewCollection /></ProtectedRoute>} />
-            <Route path="/collections/:id" element={<ProtectedRoute><CollectionDetails /></ProtectedRoute>} />
-            <Route path="/collections/:id/edit" element={<ProtectedRoute><EditCollection /></ProtectedRoute>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <WorkspaceProvider>
+            <Routes>
+              <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
+              <Route path="/add-product" element={<ProtectedRoute><AddProduct /></ProtectedRoute>} />
+              <Route path="/product/:id" element={<ProtectedRoute><ProductDetails /></ProtectedRoute>} />
+              <Route path="/edit-product/:id" element={<ProtectedRoute><EditProduct /></ProtectedRoute>} />
+              <Route path="/shared/product/:id" element={<SharedProduct />} />
+              <Route path="/shared/collection" element={<SharedCollections />} />
+              <Route path="/shared/collection/:id" element={<SharedCollection />} />
+              <Route path="/quotations" element={<ProtectedRoute><Quotations /></ProtectedRoute>} />
+              <Route path="/collections" element={<ProtectedRoute><Collections /></ProtectedRoute>} />
+              <Route path="/collections/new" element={<ProtectedRoute><NewCollection /></ProtectedRoute>} />
+              <Route path="/collections/:id" element={<ProtectedRoute><CollectionDetails /></ProtectedRoute>} />
+              <Route path="/collections/:id/edit" element={<ProtectedRoute><EditCollection /></ProtectedRoute>} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </WorkspaceProvider>
         </TooltipProvider>
       </BrowserRouter>
     </QueryClientProvider>

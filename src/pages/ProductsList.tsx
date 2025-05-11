@@ -5,14 +5,17 @@ import { getProducts, importFromLocalStorage } from '@/services/productService';
 import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import { PlusCircle } from 'lucide-react';
+import { Filter, PlusCircle } from 'lucide-react';
 import ProductFilters, { ProductFiltersType } from '@/components/ProductFilters';
+import { useWorkspace } from '@/hooks/useWorkspace';
 
 const ProductsList: FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<ProductFiltersType>({});
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const { currentWorkspace } = useWorkspace();
   
   useEffect(() => {
     // Load products from database
@@ -31,8 +34,10 @@ const ProductsList: FC = () => {
       }
     };
     
-    loadProducts();
-  }, []);
+    if (currentWorkspace) {
+      loadProducts();
+    }
+  }, [currentWorkspace]);
 
   // Apply filters whenever products or filters change
   useEffect(() => {
@@ -44,17 +49,17 @@ const ProductsList: FC = () => {
     let result = [...products];
 
     // Apply category filter
-    if (filters.category) {
+    if (filters.category && filters.category !== "all-categories") {
       result = result.filter(product => product.category === filters.category);
     }
 
     // Apply material filter
-    if (filters.material) {
+    if (filters.material && filters.material !== "all-materials") {
       result = result.filter(product => product.material === filters.material);
     }
 
     // Apply karat filter
-    if (filters.karat) {
+    if (filters.karat && filters.karat !== "all-karats") {
       result = result.filter(product => product.karat === filters.karat);
     }
 
@@ -80,14 +85,35 @@ const ProductsList: FC = () => {
     setFilters({});
   };
 
+  const toggleFilters = () => {
+    setIsFilterOpen(!isFilterOpen);
+  };
+
   // Count active filters for the badge
-  const activeFilterCount = Object.values(filters).filter(value => value !== undefined).length;
+  const activeFilterCount = Object.values(filters)
+    .filter(value => value !== undefined && value !== "all-categories" && value !== "all-materials" && value !== "all-karats").length;
 
   if (loading) {
     return (
       <div className="py-12 text-center">
         <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-gold border-r-transparent"></div>
         <p className="mt-4 text-gray-500">Loading products...</p>
+      </div>
+    );
+  }
+
+  if (!currentWorkspace) {
+    return (
+      <div className="py-12 text-center">
+        <div className="mb-4">
+          <div className="h-24 w-24 mx-auto rounded-full bg-muted flex items-center justify-center">
+            <PlusCircle className="h-12 w-12 text-muted-foreground" />
+          </div>
+        </div>
+        <h2 className="text-2xl font-serif mb-2">No workspace selected</h2>
+        <p className="text-muted-foreground mb-6">
+          Please select or create a workspace to get started.
+        </p>
       </div>
     );
   }
@@ -119,21 +145,38 @@ const ProductsList: FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-serif">Your Products</h2>
-        <Link to="/add-product">
-          <Button className="bg-gold hover:bg-gold-dark text-white">
-            <PlusCircle size={16} className="mr-2" />
-            Add Product
+        <h2 className="text-2xl font-serif">{currentWorkspace.name} Products</h2>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            size="icon" 
+            onClick={toggleFilters}
+            className="relative"
+          >
+            <Filter size={18} />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-gold text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                {activeFilterCount}
+              </span>
+            )}
           </Button>
-        </Link>
+          <Link to="/add-product">
+            <Button className="bg-gold hover:bg-gold-dark text-white">
+              <PlusCircle size={16} className="mr-2" />
+              Add Product
+            </Button>
+          </Link>
+        </div>
       </div>
       
-      <ProductFilters 
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        onResetFilters={resetFilters}
-        activeFilterCount={activeFilterCount}
-      />
+      {isFilterOpen && (
+        <ProductFilters 
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onResetFilters={resetFilters}
+          activeFilterCount={activeFilterCount}
+        />
+      )}
 
       {showNoResults ? (
         <div className="text-center py-12 border rounded-lg">

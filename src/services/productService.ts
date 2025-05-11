@@ -4,7 +4,7 @@ import { generateId } from "@/utils/fileUtils";
 import { supabase } from "@/integrations/supabase/client";
 
 // Save a product to Supabase
-export const saveProduct = async (productData: ProductFormData): Promise<Product> => {
+export const saveProduct = async (productData: ProductFormData, workspaceId?: string): Promise<Product> => {
   try {
     // First upload any images to Supabase storage
     const processedImages = await Promise.all(
@@ -55,6 +55,26 @@ export const saveProduct = async (productData: ProductFormData): Promise<Product
       })
     );
 
+    // Get the current workspace ID if not provided
+    if (!workspaceId) {
+      const storedWorkspaceId = localStorage.getItem('currentWorkspaceId');
+      if (!storedWorkspaceId) {
+        // If no workspace is found, fetch the first available workspace
+        const { data: workspaces } = await supabase
+          .from('workspaces')
+          .select('id')
+          .limit(1);
+          
+        if (workspaces && workspaces.length > 0) {
+          workspaceId = workspaces[0].id;
+        } else {
+          throw new Error("No workspace found");
+        }
+      } else {
+        workspaceId = storedWorkspaceId;
+      }
+    }
+
     // Save product basic info
     const { data: product, error } = await supabase
       .from('products')
@@ -67,7 +87,8 @@ export const saveProduct = async (productData: ProductFormData): Promise<Product
         weight: productData.weight,
         karat: productData.karat,
         category: productData.category,
-        status: productData.status
+        status: productData.status,
+        workspace_id: workspaceId
       })
       .select()
       .single();
@@ -139,11 +160,20 @@ export const saveProduct = async (productData: ProductFormData): Promise<Product
 // Get all products from Supabase
 export const getProducts = async (): Promise<Product[]> => {
   try {
-    // Fetch products
-    const { data: products, error } = await supabase
+    // Get current workspace ID
+    const workspaceId = localStorage.getItem('currentWorkspaceId');
+    
+    // Fetch products for the current workspace
+    let query = supabase
       .from('products')
       .select('*')
       .order('created_at', { ascending: false });
+      
+    if (workspaceId) {
+      query = query.eq('workspace_id', workspaceId);
+    }
+    
+    const { data: products, error } = await query;
 
     if (error) throw error;
     if (!products) return [];

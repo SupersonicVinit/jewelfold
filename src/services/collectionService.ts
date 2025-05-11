@@ -3,17 +3,31 @@ import { supabase } from '@/integrations/supabase/client';
 import { Collection, CollectionFormData } from '@/types/collection';
 
 export async function getCollections(): Promise<Collection[]> {
-  const { data, error } = await supabase
-    .from('collections')
-    .select('*')
-    .order('created_at', { ascending: false });
+  // Get current workspace ID
+  const workspaceId = localStorage.getItem('currentWorkspaceId');
+  
+  try {
+    let query = supabase
+      .from('collections')
+      .select('*')
+      .order('created_at', { ascending: false });
+      
+    if (workspaceId) {
+      query = query.eq('workspace_id', workspaceId);
+    }
+    
+    const { data, error } = await query;
 
-  if (error) {
+    if (error) {
+      console.error('Error fetching collections:', error);
+      throw error;
+    }
+
+    return data || [];
+  } catch (error) {
     console.error('Error fetching collections:', error);
     throw error;
   }
-
-  return data || [];
 }
 
 export async function getCollectionById(id: string): Promise<Collection | null> {
@@ -35,6 +49,23 @@ export async function getCollectionById(id: string): Promise<Collection | null> 
 }
 
 export async function createCollection(collectionData: CollectionFormData): Promise<Collection> {
+  // Get current workspace ID
+  const workspaceId = localStorage.getItem('currentWorkspaceId');
+  
+  if (!workspaceId) {
+    // If no workspace is found, fetch the first available workspace
+    const { data: workspaces } = await supabase
+      .from('workspaces')
+      .select('id')
+      .limit(1);
+      
+    if (workspaces && workspaces.length > 0) {
+      localStorage.setItem('currentWorkspaceId', workspaces[0].id);
+    } else {
+      throw new Error("No workspace found");
+    }
+  }
+  
   const { name, description, cover_image } = collectionData;
   
   // First create the collection
@@ -42,7 +73,8 @@ export async function createCollection(collectionData: CollectionFormData): Prom
     .from('collections')
     .insert({
       name,
-      description: description || null
+      description: description || null,
+      workspace_id: localStorage.getItem('currentWorkspaceId')
     })
     .select()
     .single();
