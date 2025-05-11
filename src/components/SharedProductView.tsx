@@ -69,7 +69,8 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading, isSha
   // Determine where to navigate on back button press
   const handleBackNavigation = () => {
     if (isSharedView) {
-      navigate(-1); // Go back in history if coming from shared link
+      // Always go to shared collection view for public links
+      navigate('/shared/collection');
     } else {
       navigate('/'); // Go to home if internal view
     }
