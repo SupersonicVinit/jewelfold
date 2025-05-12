@@ -18,6 +18,7 @@ import CollectionDetails from "./pages/collections/CollectionDetails";
 import EditCollection from "./pages/collections/EditCollection";
 import SharedCollection from "./pages/shared/SharedCollection";
 import SharedCollections from "./pages/shared/SharedCollections";
+import SharedProducts from "./pages/shared/SharedProducts";
 import Auth from "./pages/Auth";
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AccountSettings } from './components/auth/AccountSettings';
@@ -44,6 +45,7 @@ const App = () => {
               <Route path="/shared/product/:id" element={<SharedProduct />} />
               <Route path="/shared/collection" element={<SharedCollections />} />
               <Route path="/shared/collection/:id" element={<SharedCollection />} />
+              <Route path="/shared/products" element={<SharedProducts />} />
               <Route path="/quotations" element={<ProtectedRoute><Quotations /></ProtectedRoute>} />
               <Route path="/collections" element={<ProtectedRoute><Collections /></ProtectedRoute>} />
               <Route path="/collections/new" element={<ProtectedRoute><NewCollection /></ProtectedRoute>} />
