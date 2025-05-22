@@ -36,6 +36,14 @@ interface ActivityLog {
   created_at: string;
 }
 
+// New: ProductView type for analytics tab
+interface ProductView {
+  id: string;
+  viewed_at: string;
+  product_id: string;
+  product_name?: string;
+}
+
 export default function CustomerProfile() {
   const { id } = useParams();
   const { currentWorkspace } = useWorkspaceContext();
@@ -46,6 +54,10 @@ export default function CustomerProfile() {
   const [activeTab, setActiveTab] = useState("info");
   const [selectedSale, setSelectedSale] = useState<JewellerySale | null>(null);
   const [items, setItems] = useState<PurchasedItem[]>([]);
+
+  // New: state for product views (analytics)
+  const [productViews, setProductViews] = useState<ProductView[]>([]);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
 
   // Fetch customer details
   useEffect(() => {
@@ -106,6 +118,37 @@ export default function CustomerProfile() {
     setActiveTab("items");
   };
 
+  // Fetch product views for analytics tab
+  useEffect(() => {
+    async function fetchProductViews() {
+      if (!id || !currentWorkspace) return;
+      setAnalyticsLoading(true);
+      // join customer_product_views with products table to get product name
+      const { data, error } = await supabase
+        .from("customer_product_views")
+        .select("id, viewed_at, product_id, products(name)")
+        .eq("customer_id", id)
+        .eq("workspace_id", currentWorkspace.id)
+        .order("viewed_at", { ascending: false });
+      if (error) {
+        setProductViews([]);
+      } else {
+        setProductViews(
+          (data || []).map((v: any) => ({
+            id: v.id,
+            viewed_at: v.viewed_at,
+            product_id: v.product_id,
+            product_name: v.products?.name ?? "(Unknown Product)",
+          }))
+        );
+      }
+      setAnalyticsLoading(false);
+    }
+    if (activeTab === "analytics") {
+      fetchProductViews();
+    }
+  }, [id, currentWorkspace, activeTab]);
+
   if (loading) return <div>Loading…</div>;
   if (!customer) {
     return (
@@ -126,6 +169,7 @@ export default function CustomerProfile() {
           <TabsTrigger value="info">Info</TabsTrigger>
           <TabsTrigger value="sales">Jewellery Sales</TabsTrigger>
           <TabsTrigger value="activity">Activity Logs</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
           {selectedSale && <TabsTrigger value="items">Purchased Items</TabsTrigger>}
         </TabsList>
 
@@ -218,6 +262,48 @@ export default function CustomerProfile() {
                     </li>
                   ))}
                 </ul>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* New: Analytics Tab */}
+        <TabsContent value="analytics">
+          <Card>
+            <CardContent>
+              <div className="mb-2 font-semibold">Products Seen By Customer</div>
+              {analyticsLoading ? (
+                <div>Loading…</div>
+              ) : productViews.length === 0 ? (
+                <div className="text-sm text-muted-foreground">No product views found for this customer.</div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm mt-2">
+                    <thead>
+                      <tr>
+                        <th className="text-left py-1">Product</th>
+                        <th className="text-left py-1">Viewed At</th>
+                        <th className="text-left py-1"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {productViews.map((view) => (
+                        <tr key={view.id} className="border-t">
+                          <td className="py-1">{view.product_name}</td>
+                          <td className="py-1">{new Date(view.viewed_at).toLocaleString()}</td>
+                          <td>
+                            <Link
+                              to={`/product/${view.product_id}`}
+                              target="_blank"
+                              className="text-blue-600 underline"
+                              onClick={e => e.stopPropagation()}
+                            >View Product</Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </CardContent>
           </Card>
