@@ -24,7 +24,7 @@ const SharedPortalHome: React.FC = () => {
         .from("workspaces")
         .select("name, description")
         .eq("id", SHARED_WORKSPACE_ID)
-        .single();
+        .maybeSingle(); // safer than .single(), allows for no rows returned
       console.log("Workspace info returned from Supabase:", { data, error, id: SHARED_WORKSPACE_ID });
       if (error || !data) {
         setWorkspaceInfo({ name: "Shared Workspace" });
