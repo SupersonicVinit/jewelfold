@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -23,17 +22,16 @@ const SharedPortalHome: React.FC = () => {
       setLoadingWorkspace(true);
       const { data, error } = await supabase
         .from("workspaces")
-        .select("name")
+        .select("name, description")
         .eq("id", SHARED_WORKSPACE_ID)
         .single();
+      console.log("Workspace info returned from Supabase:", { data, error, id: SHARED_WORKSPACE_ID });
       if (error || !data) {
         setWorkspaceInfo({ name: "Shared Workspace" });
       } else {
-        // Optionally fetch workspace description from another table if you have it,
-        // Or set it to undefined if not present
         setWorkspaceInfo({
           name: data.name,
-          description: undefined,
+          description: data.description,
         });
       }
       setLoadingWorkspace(false);
@@ -223,4 +221,3 @@ const SharedPortalHome: React.FC = () => {
 };
 
 export default SharedPortalHome;
-
