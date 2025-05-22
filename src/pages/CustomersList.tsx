@@ -2,11 +2,19 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceContext } from "@/context/WorkspaceProvider";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
+// Customers Table Row definition
 export interface Customer {
   id: string;
   name: string;
@@ -14,24 +22,59 @@ export interface Customer {
   email?: string;
 }
 
+interface CustomerWithLastActive extends Customer {
+  lastActive?: string; // ISO string or undefined
+}
+
 export default function CustomersList() {
   const { currentWorkspace } = useWorkspaceContext();
-  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [customers, setCustomers] = useState<CustomerWithLastActive[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchCustomers() {
+    async function fetchCustomersAndActivity() {
       if (!currentWorkspace) return;
       setLoading(true);
-      const { data, error } = await supabase
+
+      // Fetch customers
+      const { data: customers, error } = await supabase
         .from("customers")
-        .select("*")
+        .select("id, name, mobile, email")
         .eq("workspace_id", currentWorkspace.id)
         .order("created_at", { ascending: false });
-      setCustomers(data || []);
+
+      if (!customers) {
+        setCustomers([]);
+        setLoading(false);
+        return;
+      }
+
+      // Fetch last activity for each customer (one query for all)
+      const { data: activityLogs } = await supabase
+        .from("customer_activity_logs")
+        .select("customer_id, created_at")
+        .eq("workspace_id", currentWorkspace.id);
+
+      // Map customerId -> latest created_at date
+      const lastActiveMap: Record<string, string> = {};
+      if (activityLogs) {
+        activityLogs.forEach((log) => {
+          const prev = lastActiveMap[log.customer_id];
+          if (!prev || new Date(log.created_at) > new Date(prev)) {
+            lastActiveMap[log.customer_id] = log.created_at;
+          }
+        });
+      }
+
+      setCustomers(
+        customers.map((customer) => ({
+          ...customer,
+          lastActive: lastActiveMap[customer.id],
+        }))
+      );
       setLoading(false);
     }
-    fetchCustomers();
+    fetchCustomersAndActivity();
   }, [currentWorkspace]);
 
   return (
@@ -50,20 +93,44 @@ export default function CustomersList() {
       ) : customers.length === 0 ? (
         <div className="text-sm text-muted-foreground">No customers found.</div>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {customers.map((customer) => (
-            <Card key={customer.id} className="transition hover:shadow-lg">
-              <CardContent className="p-5">
-                <Link to={`/customers/${customer.id}`} className="block group">
-                  <CardTitle className="group-hover:text-primary transition">
+        <div className="rounded-xl border bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Mobile</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Last Active</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {customers.map((customer) => (
+                <TableRow
+                  key={customer.id}
+                  className="cursor-pointer hover:bg-accent transition"
+                  onClick={() =>
+                    window.open(`/customers/${customer.id}`, "_self")
+                  }
+                >
+                  <TableCell className="font-medium">
                     {customer.name}
-                  </CardTitle>
-                  <div className="text-sm text-muted-foreground">{customer.email}</div>
-                  <div className="text-xs text-muted-foreground">{customer.mobile}</div>
-                </Link>
-              </CardContent>
-            </Card>
-          ))}
+                  </TableCell>
+                  <TableCell>
+                    {customer.mobile || "--"}
+                  </TableCell>
+                  <TableCell>
+                    {/* Location not in schema yet */}
+                    --
+                  </TableCell>
+                  <TableCell>
+                    {customer.lastActive
+                      ? new Date(customer.lastActive).toLocaleString()
+                      : "--"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>
