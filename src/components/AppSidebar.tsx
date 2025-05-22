@@ -1,4 +1,3 @@
-
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Package, MessageSquareQuote, FolderOpen } from 'lucide-react';
@@ -12,6 +11,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { CustomerNavLink } from "./CustomerNavLink";
 
 const AppSidebar: FC = () => {
   const location = useLocation();
@@ -51,6 +51,12 @@ const AppSidebar: FC = () => {
                     <MessageSquareQuote size={18} />
                     <span>Quotations</span>
                   </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive('/customers')}>
+                  <CustomerNavLink />
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

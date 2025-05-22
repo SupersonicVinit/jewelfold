@@ -23,6 +23,9 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AccountSettings } from './components/auth/AccountSettings';
 import { WorkspaceProvider } from './context/WorkspaceProvider';
 import SharedPortalHome from "./pages/shared/SharedPortalHome";
+import CustomersList from "./pages/CustomersList";
+import CustomerProfile from "./pages/CustomerProfile";
+import CustomerCreate from "./pages/CustomerCreate";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -53,6 +56,9 @@ const App = () => {
               <Route path="/collections/new" element={<ProtectedRoute><NewCollection /></ProtectedRoute>} />
               <Route path="/collections/:id" element={<ProtectedRoute><CollectionDetails /></ProtectedRoute>} />
               <Route path="/collections/:id/edit" element={<ProtectedRoute><EditCollection /></ProtectedRoute>} />
+              <Route path="/customers" element={<ProtectedRoute><CustomersList /></ProtectedRoute>} />
+              <Route path="/customers/new" element={<ProtectedRoute><CustomerCreate /></ProtectedRoute>} />
+              <Route path="/customers/:id" element={<ProtectedRoute><CustomerProfile /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </WorkspaceProvider>

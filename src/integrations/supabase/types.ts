@@ -47,6 +47,112 @@ export type Database = {
           },
         ]
       }
+      customer_activity_logs: {
+        Row: {
+          activity_type: string
+          created_at: string | null
+          customer_id: string | null
+          description: string | null
+          id: string
+          workspace_id: string
+        }
+        Insert: {
+          activity_type: string
+          created_at?: string | null
+          customer_id?: string | null
+          description?: string | null
+          id?: string
+          workspace_id: string
+        }
+        Update: {
+          activity_type?: string
+          created_at?: string | null
+          customer_id?: string | null
+          description?: string | null
+          id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_activity_logs_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          id: string
+          mobile: string | null
+          name: string
+          updated_at: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          mobile?: string | null
+          name: string
+          updated_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          mobile?: string | null
+          name?: string
+          updated_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      jewellery_sales: {
+        Row: {
+          amount: number
+          created_at: string | null
+          customer_id: string | null
+          id: string
+          notes: string | null
+          sale_date: string | null
+          updated_at: string | null
+          workspace_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          customer_id?: string | null
+          id?: string
+          notes?: string | null
+          sale_date?: string | null
+          updated_at?: string | null
+          workspace_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          customer_id?: string | null
+          id?: string
+          notes?: string | null
+          sale_date?: string | null
+          updated_at?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jewellery_sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_certificates: {
         Row: {
           created_at: string
@@ -258,6 +364,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      purchased_items: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          name: string | null
+          price: number | null
+          product_id: string | null
+          quantity: number | null
+          sale_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string | null
+          price?: number | null
+          product_id?: string | null
+          quantity?: number | null
+          sale_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string | null
+          price?: number | null
+          product_id?: string | null
+          quantity?: number | null
+          sale_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchased_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "jewellery_sales"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quotation_requests: {
         Row: {
