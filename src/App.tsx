@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -23,6 +22,7 @@ import Auth from "./pages/Auth";
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AccountSettings } from './components/auth/AccountSettings';
 import { WorkspaceProvider } from './context/WorkspaceProvider';
+import SharedPortalHome from "./pages/shared/SharedPortalHome";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -42,6 +42,8 @@ const App = () => {
               <Route path="/add-product" element={<ProtectedRoute><AddProduct /></ProtectedRoute>} />
               <Route path="/product/:id" element={<ProtectedRoute><ProductDetails /></ProtectedRoute>} />
               <Route path="/edit-product/:id" element={<ProtectedRoute><EditProduct /></ProtectedRoute>} />
+              {/* Shared Portal Homepage */}
+              <Route path="/shared" element={<SharedPortalHome />} />
               <Route path="/shared/product/:id" element={<SharedProduct />} />
               <Route path="/shared/collection" element={<SharedCollections />} />
               <Route path="/shared/collection/:id" element={<SharedCollection />} />

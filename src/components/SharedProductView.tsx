@@ -1,4 +1,3 @@
-
 import { FC, useState } from 'react';
 import { Product } from '@/types/product';
 import { Badge } from '@/components/ui/badge';
@@ -69,8 +68,8 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading, isSha
   // Determine where to navigate on back button press
   const handleBackNavigation = () => {
     if (isSharedView) {
-      // Redirect to shared products view instead of collections
-      navigate('/shared/products');
+      // Redirect to the new shared portal home
+      navigate('/shared');
     } else {
       navigate('/'); // Go to home if internal view
     }

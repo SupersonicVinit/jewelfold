@@ -95,10 +95,10 @@ const SharedCollection: React.FC = () => {
         <Button
           variant="ghost"
           className="gap-2"
-          onClick={() => navigate('/shared/collection')}
+          onClick={() => navigate('/shared')}
         >
           <ArrowLeft size={16} />
-          Back to Collections
+          Back to Shared Portal
         </Button>
       </div>
       
