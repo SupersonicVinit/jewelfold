@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getProducts } from "@/services/productService";
@@ -8,15 +9,37 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, Eye, ArrowRight, Building } from "lucide-react";
-
-// Placeholder: In a real app, fetch workspace details from an API
-const workspaceInfo = {
-  name: "Demo Workspace",
-  description: "Exclusive selection of fine jewelry.",
-};
+import { supabase } from "@/integrations/supabase/client";
 
 const SharedPortalHome: React.FC = () => {
   const navigate = useNavigate();
+  // State for workspace info loaded from Supabase
+  const [workspaceInfo, setWorkspaceInfo] = useState<{ name: string, description?: string } | null>(null);
+  const [loadingWorkspace, setLoadingWorkspace] = useState(true);
+
+  // Fetch workspace info from Supabase
+  useEffect(() => {
+    const fetchWorkspaceInfo = async () => {
+      setLoadingWorkspace(true);
+      const { data, error } = await supabase
+        .from("workspaces")
+        .select("name")
+        .eq("id", SHARED_WORKSPACE_ID)
+        .single();
+      if (error || !data) {
+        setWorkspaceInfo({ name: "Shared Workspace" });
+      } else {
+        // Optionally fetch workspace description from another table if you have it,
+        // Or set it to undefined if not present
+        setWorkspaceInfo({
+          name: data.name,
+          description: undefined,
+        });
+      }
+      setLoadingWorkspace(false);
+    };
+    fetchWorkspaceInfo();
+  }, []);
 
   // Ensure we always use the shared workspace for all shared portal content!
   useEffect(() => {
@@ -54,7 +77,7 @@ const SharedPortalHome: React.FC = () => {
 
   // Filter only active products
   const activeProducts = products?.filter((p) => p.status === "active") || [];
-  const hasLoaded = !loadingProducts && !loadingCollections;
+  const hasLoaded = !loadingProducts && !loadingCollections && !loadingWorkspace;
 
   return (
     <div className="pb-12">
@@ -65,8 +88,14 @@ const SharedPortalHome: React.FC = () => {
             <Building className="text-white" />
           </div>
           <div>
-            <h1 className="font-serif text-2xl font-bold text-navy-dark">{workspaceInfo.name}</h1>
-            <p className="text-muted-foreground text-sm">{workspaceInfo.description}</p>
+            <h1 className="font-serif text-2xl font-bold text-navy-dark">
+              {loadingWorkspace
+                ? <span className="animate-pulse text-muted-foreground">Loading workspace...</span>
+                : workspaceInfo?.name || "Shared Workspace"}
+            </h1>
+            {workspaceInfo?.description && (
+              <p className="text-muted-foreground text-sm">{workspaceInfo.description}</p>
+            )}
           </div>
         </div>
       </div>
@@ -194,3 +223,4 @@ const SharedPortalHome: React.FC = () => {
 };
 
 export default SharedPortalHome;
+
