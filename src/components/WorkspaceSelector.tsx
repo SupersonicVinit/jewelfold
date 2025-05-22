@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { Button } from '@/components/ui/button';
@@ -22,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Building, ChevronDown, Edit, Plus } from 'lucide-react';
+import { WorkspaceEditForm } from './WorkspaceEditForm';
 
 export function WorkspaceSelector() {
   const { currentWorkspace, workspaces, switchWorkspace, createWorkspace, updateWorkspace } = useWorkspace();
@@ -30,6 +30,8 @@ export function WorkspaceSelector() {
   const [editWorkspaceName, setEditWorkspaceName] = useState('');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
+  const [editWorkspace, setEditWorkspace] = useState<any | null>(null);
 
   const handleCreateWorkspace = async () => {
     if (newWorkspaceName.trim()) {
@@ -48,9 +50,10 @@ export function WorkspaceSelector() {
     }
   };
 
-  const openEditDialog = (workspace: { id: string, name: string }) => {
+  const openEditDialog = (workspace: any) => {
     setEditWorkspaceId(workspace.id);
     setEditWorkspaceName(workspace.name);
+    setEditWorkspace(workspace);
     setIsEditDialogOpen(true);
   };
 
@@ -138,30 +141,33 @@ export function WorkspaceSelector() {
             </DialogFooter>
           </DialogContent>
 
-          {/* Edit Workspace Dialog */}
+          {/* Edit Workspace Dialog - now uses WorkspaceEditForm */}
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Edit Workspace</DialogTitle>
               <DialogDescription>
-                Update your workspace name.
+                Update workspace logo, image, name, and description.
               </DialogDescription>
             </DialogHeader>
-            <div className="my-4">
-              <Label htmlFor="edit-workspace-name">Workspace Name</Label>
-              <Input
-                id="edit-workspace-name"
-                value={editWorkspaceName}
-                onChange={(e) => setEditWorkspaceName(e.target.value)}
+            {editWorkspace ? (
+              <WorkspaceEditForm
+                workspace={editWorkspace}
+                onSave={() => {
+                  // After saving, refresh workspaces and close dialog
+                  setIsEditDialogOpen(false);
+                  setEditWorkspace(null);
+                  fetchWorkspaces();
+                }}
+                onClose={() => {
+                  setIsEditDialogOpen(false);
+                  setEditWorkspace(null);
+                }}
               />
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button onClick={handleEditWorkspace} className="bg-gold hover:bg-gold-dark text-white">
-                Update Workspace
-              </Button>
-            </DialogFooter>
+            ) : (
+              <div className="py-8 flex justify-center">
+                <Loader2 className="animate-spin" />
+              </div>
+            )}
           </DialogContent>
         </Dialog>
       </Dialog>
