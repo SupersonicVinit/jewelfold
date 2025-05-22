@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -27,7 +26,6 @@ import SharedPortalHome from "./pages/shared/SharedPortalHome";
 import CustomersList from "./pages/CustomersList";
 import CustomerProfile from "./pages/CustomerProfile";
 import CustomerCreate from "./pages/CustomerCreate";
-import Layout from "./components/Layout";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -41,40 +39,26 @@ const App = () => {
           <Sonner />
           <WorkspaceProvider>
             <Routes>
-              {/* All routes that should include navigation/sidebar/layout go inside this wrapper */}
-              <Route
-                element={
-                  <ProtectedRoute>
-                    <Layout>
-                      {/* The nested routes will go here */}
-                      <Routes>
-                        <Route path="/" element={<Index />} />
-                        <Route path="/account" element={<AccountSettings />} />
-                        <Route path="/add-product" element={<AddProduct />} />
-                        <Route path="/product/:id" element={<ProductDetails />} />
-                        <Route path="/edit-product/:id" element={<EditProduct />} />
-                        <Route path="/quotations" element={<Quotations />} />
-                        <Route path="/collections" element={<Collections />} />
-                        <Route path="/collections/new" element={<NewCollection />} />
-                        <Route path="/collections/:id" element={<CollectionDetails />} />
-                        <Route path="/collections/:id/edit" element={<EditCollection />} />
-                        <Route path="/customers" element={<CustomersList />} />
-                        <Route path="/customers/new" element={<CustomerCreate />} />
-                        <Route path="/customers/:id" element={<CustomerProfile />} />
-                      </Routes>
-                    </Layout>
-                  </ProtectedRoute>
-                }
-              >
-                {/* This "dummy" route is to place children in the above layout. No path, children only. */}
-              </Route>
-              {/* Auth & shared portal routes OUTSIDE layout */}
+              <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
+              <Route path="/add-product" element={<ProtectedRoute><AddProduct /></ProtectedRoute>} />
+              <Route path="/product/:id" element={<ProtectedRoute><ProductDetails /></ProtectedRoute>} />
+              <Route path="/edit-product/:id" element={<ProtectedRoute><EditProduct /></ProtectedRoute>} />
+              {/* Shared Portal Homepage */}
               <Route path="/shared" element={<SharedPortalHome />} />
               <Route path="/shared/product/:id" element={<SharedProduct />} />
               <Route path="/shared/collection" element={<SharedCollections />} />
               <Route path="/shared/collection/:id" element={<SharedCollection />} />
               <Route path="/shared/products" element={<SharedProducts />} />
+              <Route path="/quotations" element={<ProtectedRoute><Quotations /></ProtectedRoute>} />
+              <Route path="/collections" element={<ProtectedRoute><Collections /></ProtectedRoute>} />
+              <Route path="/collections/new" element={<ProtectedRoute><NewCollection /></ProtectedRoute>} />
+              <Route path="/collections/:id" element={<ProtectedRoute><CollectionDetails /></ProtectedRoute>} />
+              <Route path="/collections/:id/edit" element={<ProtectedRoute><EditCollection /></ProtectedRoute>} />
+              <Route path="/customers" element={<ProtectedRoute><CustomersList /></ProtectedRoute>} />
+              <Route path="/customers/new" element={<ProtectedRoute><CustomerCreate /></ProtectedRoute>} />
+              <Route path="/customers/:id" element={<ProtectedRoute><CustomerProfile /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </WorkspaceProvider>
@@ -85,4 +69,3 @@ const App = () => {
 };
 
 export default App;
-
