@@ -1,8 +1,9 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getProducts } from '@/services/productService';
+import { SHARED_WORKSPACE_ID } from "@/constants/sharedWorkspaceId";
 import { Product } from '@/types/product';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,9 +13,15 @@ import { Loader2, Eye } from 'lucide-react';
 const SharedProducts: React.FC = () => {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (localStorage.getItem('currentWorkspaceId') !== SHARED_WORKSPACE_ID) {
+      localStorage.setItem('currentWorkspaceId', SHARED_WORKSPACE_ID);
+    }
+  }, []);
+
   const { data: products, isLoading } = useQuery({
-    queryKey: ['shared-products'],
-    queryFn: getProducts
+    queryKey: ['shared-products', SHARED_WORKSPACE_ID],
+    queryFn: () => getProducts(SHARED_WORKSPACE_ID)
   });
 
   // Format price helper function

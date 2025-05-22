@@ -1,10 +1,9 @@
-
 import { supabase } from '@/integrations/supabase/client';
 import { Collection, CollectionFormData } from '@/types/collection';
 
-export async function getCollections(): Promise<Collection[]> {
+export async function getCollections(workspaceIdArg?: string): Promise<Collection[]> {
   // Get current workspace ID
-  const workspaceId = localStorage.getItem('currentWorkspaceId');
+  const workspaceId = workspaceIdArg || localStorage.getItem('currentWorkspaceId');
   
   try {
     let query = supabase

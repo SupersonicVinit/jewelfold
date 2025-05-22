@@ -1,4 +1,3 @@
-
 import { Product, ProductFormData, Certificate, ProductImage, Gemstone } from "@/types/product";
 import { generateId } from "@/utils/fileUtils";
 import { supabase } from "@/integrations/supabase/client";
@@ -158,10 +157,10 @@ export const saveProduct = async (productData: ProductFormData, workspaceId?: st
 };
 
 // Get all products from Supabase
-export const getProducts = async (): Promise<Product[]> => {
+export const getProducts = async (workspaceIdArg?: string): Promise<Product[]> => {
   try {
     // Get current workspace ID
-    const workspaceId = localStorage.getItem('currentWorkspaceId');
+    const workspaceId = workspaceIdArg || localStorage.getItem('currentWorkspaceId');
     
     // Fetch products for the current workspace
     let query = supabase
@@ -244,8 +243,11 @@ export const getProducts = async (): Promise<Product[]> => {
 };
 
 // Get a product by ID
-export const getProductById = async (id: string): Promise<Product | undefined> => {
+export const getProductById = async (id: string, workspaceIdArg?: string): Promise<Product | undefined> => {
   try {
+    // Check workspace id for filtering, but fetches are always scoped to ID
+    const workspaceId = workspaceIdArg || localStorage.getItem('currentWorkspaceId');
+    
     // Fetch product
     const { data: product, error } = await supabase
       .from('products')

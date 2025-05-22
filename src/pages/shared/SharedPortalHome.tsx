@@ -1,9 +1,9 @@
-
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getProducts } from "@/services/productService";
 import { getCollections } from "@/services/collectionService";
+import { SHARED_WORKSPACE_ID } from "@/constants/sharedWorkspaceId";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,16 +18,23 @@ const workspaceInfo = {
 const SharedPortalHome: React.FC = () => {
   const navigate = useNavigate();
 
+  // Ensure we always use the shared workspace for all shared portal content!
+  useEffect(() => {
+    if (localStorage.getItem('currentWorkspaceId') !== SHARED_WORKSPACE_ID) {
+      localStorage.setItem('currentWorkspaceId', SHARED_WORKSPACE_ID);
+    }
+  }, []);
+
   // Query for products
   const { data: products, isLoading: loadingProducts } = useQuery({
-    queryKey: ["shared-products"],
-    queryFn: getProducts,
+    queryKey: ["shared-products", SHARED_WORKSPACE_ID],
+    queryFn: () => getProducts(SHARED_WORKSPACE_ID),
   });
 
   // Query for collections
   const { data: collections, isLoading: loadingCollections } = useQuery({
-    queryKey: ["shared-collections"],
-    queryFn: getCollections,
+    queryKey: ["shared-collections", SHARED_WORKSPACE_ID],
+    queryFn: () => getCollections(SHARED_WORKSPACE_ID),
   });
 
   // Format price helper

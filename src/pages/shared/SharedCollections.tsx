@@ -1,8 +1,9 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getCollections } from '@/services/collectionService'; // Corrected import
+import { getCollections } from '@/services/collectionService';
+import { SHARED_WORKSPACE_ID } from "@/constants/sharedWorkspaceId";
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, ArrowRight } from 'lucide-react';
@@ -10,9 +11,15 @@ import { Loader2, ArrowRight } from 'lucide-react';
 const SharedCollections: React.FC = () => {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (localStorage.getItem('currentWorkspaceId') !== SHARED_WORKSPACE_ID) {
+      localStorage.setItem('currentWorkspaceId', SHARED_WORKSPACE_ID);
+    }
+  }, []);
+  
   const { data: collections, isLoading } = useQuery({
-    queryKey: ['shared-collections'],
-    queryFn: getCollections // Ensure this matches the imported function
+    queryKey: ['shared-collections', SHARED_WORKSPACE_ID],
+    queryFn: () => getCollections(SHARED_WORKSPACE_ID)
   });
 
   if (isLoading) {

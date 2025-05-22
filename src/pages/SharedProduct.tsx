@@ -1,8 +1,8 @@
-
 import { FC, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Product } from '@/types/product';
 import { getProductById } from '@/services/productService';
+import { SHARED_WORKSPACE_ID } from "@/constants/sharedWorkspaceId";
 import { toast } from 'sonner';
 import SharedProductView from '@/components/SharedProductView';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
@@ -16,12 +16,16 @@ const SharedProduct: FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (localStorage.getItem('currentWorkspaceId') !== SHARED_WORKSPACE_ID) {
+      localStorage.setItem('currentWorkspaceId', SHARED_WORKSPACE_ID);
+    }
+  }, []);
+
+  useEffect(() => {
     if (id) {
       const fetchProduct = async () => {
         try {
-          const fetchedProduct = await getProductById(id);
-          
-          // Check if product is inactive
+          const fetchedProduct = await getProductById(id, SHARED_WORKSPACE_ID);
           if (fetchedProduct && fetchedProduct.status !== 'active') {
             toast.error('This product is currently inactive and cannot be shared');
             setProduct(null);
@@ -35,7 +39,6 @@ const SharedProduct: FC = () => {
           setLoading(false);
         }
       };
-      
       fetchProduct();
     }
   }, [id, navigate]);
@@ -69,6 +72,7 @@ const SharedProduct: FC = () => {
       product={product} 
       loading={loading} 
       isSharedView={true} 
+      onBack={() => navigate('/shared')}
     />
   );
 };

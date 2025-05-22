@@ -1,9 +1,9 @@
-
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getCollectionById, getProductsInCollection } from '@/services/collectionService';
 import { getProductById } from '@/services/productService';
+import { SHARED_WORKSPACE_ID } from "@/constants/sharedWorkspaceId";
 import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,6 +14,12 @@ import { toast } from 'sonner';
 const SharedCollection: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (localStorage.getItem('currentWorkspaceId') !== SHARED_WORKSPACE_ID) {
+      localStorage.setItem('currentWorkspaceId', SHARED_WORKSPACE_ID);
+    }
+  }, []);
 
   // Fetch collection details
   const { data: collection, isLoading: collectionLoading, error: collectionError } = useQuery({
@@ -80,7 +86,7 @@ const SharedCollection: React.FC = () => {
           <p className="text-muted-foreground mb-6">
             The collection you're looking for doesn't exist or is no longer available.
           </p>
-          <Button onClick={() => navigate('/shared/collection')}>
+          <Button onClick={() => navigate('/shared')}>
             Browse Other Collections
           </Button>
         </div>
