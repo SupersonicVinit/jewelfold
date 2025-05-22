@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getProducts, getProductById } from '@/services/productService';
@@ -41,8 +40,8 @@ const CollectionProductManager: React.FC<CollectionProductManagerProps> = ({
     data: allProducts,
     isLoading: productsLoading
   } = useQuery({
-    queryKey: ['products'],
-    queryFn: getProducts
+    queryKey: ['products', localStorage.getItem('currentWorkspaceId')],
+    queryFn: ({ queryKey }) => getProducts(queryKey[1]),
   });
 
   // Get current product details for those in the collection

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -25,8 +24,8 @@ const CollectionsList: React.FC = () => {
   const [collectionToDelete, setCollectionToDelete] = useState<string | null>(null);
 
   const { data: collections, isLoading, error } = useQuery({
-    queryKey: ['collections'],
-    queryFn: getCollections,
+    queryKey: ['collections', localStorage.getItem('currentWorkspaceId')],
+    queryFn: ({ queryKey }) => getCollections(queryKey[1]),
   });
 
   const deleteCollectionMutation = useMutation({

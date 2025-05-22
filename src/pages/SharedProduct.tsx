@@ -68,11 +68,10 @@ const SharedProduct: FC = () => {
   }
 
   return (
-    <SharedProductView 
-      product={product} 
-      loading={loading} 
-      isSharedView={true} 
-      onBack={() => navigate('/shared')}
+    <SharedProductView
+      product={product}
+      loading={loading}
+      isSharedView={true}
     />
   );
 };
