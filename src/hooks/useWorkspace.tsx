@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
@@ -10,6 +9,9 @@ export interface Workspace {
   owner_id: string;
   created_at: string;
   updated_at: string;
+  description?: string; // ADDED
+  logo_url?: string;    // ADDED
+  image_url?: string;   // ADDED
 }
 
 export interface WorkspaceMember {

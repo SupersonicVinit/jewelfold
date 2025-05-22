@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { Button } from '@/components/ui/button';
@@ -20,11 +21,11 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building, ChevronDown, Edit, Plus } from 'lucide-react';
+import { Building, ChevronDown, Edit, Plus, Loader2 } from 'lucide-react'; // ADDED Loader2 import
 import { WorkspaceEditForm } from './WorkspaceEditForm';
 
 export function WorkspaceSelector() {
-  const { currentWorkspace, workspaces, switchWorkspace, createWorkspace, updateWorkspace } = useWorkspace();
+  const { currentWorkspace, workspaces, switchWorkspace, createWorkspace, updateWorkspace, fetchWorkspaces } = useWorkspace(); // ADDED fetchWorkspaces
   const [newWorkspaceName, setNewWorkspaceName] = useState('');
   const [editWorkspaceId, setEditWorkspaceId] = useState<string | null>(null);
   const [editWorkspaceName, setEditWorkspaceName] = useState('');
@@ -156,7 +157,7 @@ export function WorkspaceSelector() {
                   // After saving, refresh workspaces and close dialog
                   setIsEditDialogOpen(false);
                   setEditWorkspace(null);
-                  fetchWorkspaces();
+                  fetchWorkspaces(); // FIXED: use fetchWorkspaces from hook
                 }}
                 onClose={() => {
                   setIsEditDialogOpen(false);
@@ -174,3 +175,4 @@ export function WorkspaceSelector() {
     </div>
   );
 }
+
