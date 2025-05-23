@@ -26,6 +26,7 @@ import SharedPortalHome from "./pages/shared/SharedPortalHome";
 import CustomersList from "./pages/CustomersList";
 import CustomerProfile from "./pages/CustomerProfile";
 import CustomerCreate from "./pages/CustomerCreate";
+import Settings from "./pages/Settings";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -59,6 +60,7 @@ const App = () => {
               <Route path="/customers" element={<ProtectedRoute><CustomersList /></ProtectedRoute>} />
               <Route path="/customers/new" element={<ProtectedRoute><CustomerCreate /></ProtectedRoute>} />
               <Route path="/customers/:id" element={<ProtectedRoute><CustomerProfile /></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </WorkspaceProvider>

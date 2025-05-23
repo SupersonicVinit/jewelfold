@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Package, MessageSquareQuote, FolderOpen } from 'lucide-react';
+import { Package, MessageSquareQuote, FolderOpen, Settings as SettingsIcon } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { CustomerNavLink } from "./CustomerNavLink";
 const AppSidebar: FC = () => {
@@ -44,6 +44,15 @@ const AppSidebar: FC = () => {
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/customers')}>
                   <CustomerNavLink />
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive('/settings')}>
+                  <Link to="/settings">
+                    <SettingsIcon size={18} />
+                    <span>Settings</span>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
