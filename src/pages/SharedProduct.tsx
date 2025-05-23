@@ -8,6 +8,7 @@ import SharedProductView from '@/components/SharedProductView';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { AlertCircle } from 'lucide-react';
+import { SharedPortalAccessGate } from "@/components/shared/SharedPortalAccessGate";
 
 const SharedProduct: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -68,11 +69,13 @@ const SharedProduct: FC = () => {
   }
 
   return (
-    <SharedProductView
-      product={product}
-      loading={loading}
-      isSharedView={true}
-    />
+    <SharedPortalAccessGate>
+      <SharedProductView
+        product={product}
+        loading={loading}
+        isSharedView={true}
+      />
+    </SharedPortalAccessGate>
   );
 };
 

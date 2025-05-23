@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Eye, Loader2, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
+import { SharedPortalAccessGate } from "@/components/shared/SharedPortalAccessGate";
 
 const SharedCollection: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -95,101 +96,103 @@ const SharedCollection: React.FC = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
-      {/* Navigation Button */}
-      <div className="mb-6">
-        <Button
-          variant="ghost"
-          className="gap-2"
-          onClick={() => navigate('/shared')}
-        >
-          <ArrowLeft size={16} />
-          Back to Shared Portal
-        </Button>
-      </div>
-      
-      <div className="mb-8">
-        <h1 className="text-3xl font-serif mb-2">{collection.name}</h1>
+    <SharedPortalAccessGate>
+      <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
+        {/* Navigation Button */}
+        <div className="mb-6">
+          <Button
+            variant="ghost"
+            className="gap-2"
+            onClick={() => navigate('/shared')}
+          >
+            <ArrowLeft size={16} />
+            Back to Shared Portal
+          </Button>
+        </div>
         
-        {collection.description && (
-          <p className="text-muted-foreground mb-4">{collection.description}</p>
-        )}
+        <div className="mb-8">
+          <h1 className="text-3xl font-serif mb-2">{collection.name}</h1>
+          
+          {collection.description && (
+            <p className="text-muted-foreground mb-4">{collection.description}</p>
+          )}
+          
+          {collection.cover_image_url && (
+            <div className="w-full rounded-lg overflow-hidden h-60 mb-6">
+              <img 
+                src={collection.cover_image_url} 
+                alt={collection.name} 
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+        </div>
         
-        {collection.cover_image_url && (
-          <div className="w-full rounded-lg overflow-hidden h-60 mb-6">
-            <img 
-              src={collection.cover_image_url} 
-              alt={collection.name} 
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
-      </div>
-      
-      {products && products.length > 0 ? (
-        <div>
-          <h2 className="text-2xl font-serif mb-6">Products in this Collection</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {products.map((product) => (
-              <Card key={product.id} className="overflow-hidden hover:shadow-md transition-shadow">
-                <div className="aspect-square relative overflow-hidden">
-                  {product.images.length > 0 ? (
-                    <img 
-                      src={product.images[0].url} 
-                      alt={product.name} 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-muted flex items-center justify-center">
-                      No image
-                    </div>
-                  )}
-                </div>
-                
-                <CardContent className="p-4">
-                  <h3 className="font-semibold line-clamp-1 mb-1">{product.name}</h3>
-                  
-                  <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    {product.material && (
-                      <Badge variant="outline">
-                        {capitalize(product.material)}
-                      </Badge>
-                    )}
-                    {product.karat && (
-                      <Badge variant="outline">{product.karat}</Badge>
+        {products && products.length > 0 ? (
+          <div>
+            <h2 className="text-2xl font-serif mb-6">Products in this Collection</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {products.map((product) => (
+                <Card key={product.id} className="overflow-hidden hover:shadow-md transition-shadow">
+                  <div className="aspect-square relative overflow-hidden">
+                    {product.images.length > 0 ? (
+                      <img 
+                        src={product.images[0].url} 
+                        alt={product.name} 
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-muted flex items-center justify-center">
+                        No image
+                      </div>
                     )}
                   </div>
                   
-                  <div className="flex justify-between items-center mt-4">
-                    <div className="font-medium text-gold">
-                      {product.priceOnRequest 
-                        ? 'Price on Request' 
-                        : formatPrice(product.price)
-                      }
+                  <CardContent className="p-4">
+                    <h3 className="font-semibold line-clamp-1 mb-1">{product.name}</h3>
+                    
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      {product.material && (
+                        <Badge variant="outline">
+                          {capitalize(product.material)}
+                        </Badge>
+                      )}
+                      {product.karat && (
+                        <Badge variant="outline">{product.karat}</Badge>
+                      )}
                     </div>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="gap-1"
-                      onClick={() => navigate(`/shared/product/${product.id}`)}
-                    >
-                      <Eye className="h-4 w-4" />
-                      View
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    
+                    <div className="flex justify-between items-center mt-4">
+                      <div className="font-medium text-gold">
+                        {product.priceOnRequest 
+                          ? 'Price on Request' 
+                          : formatPrice(product.price)
+                        }
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="gap-1"
+                        onClick={() => navigate(`/shared/product/${product.id}`)}
+                      >
+                        <Eye className="h-4 w-4" />
+                        View
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="text-center py-12 border rounded-lg">
-          <p className="text-muted-foreground">
-            There are no active products in this collection.
-          </p>
-        </div>
-      )}
-    </div>
+        ) : (
+          <div className="text-center py-12 border rounded-lg">
+            <p className="text-muted-foreground">
+              There are no active products in this collection.
+            </p>
+          </div>
+        )}
+      </div>
+    </SharedPortalAccessGate>
   );
 };
 

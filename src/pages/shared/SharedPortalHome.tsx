@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, Eye, ArrowRight, Building } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { SharedPortalAccessGate } from "@/components/shared/SharedPortalAccessGate";
 
 const SharedPortalHome: React.FC = () => {
   const navigate = useNavigate();
@@ -78,7 +79,7 @@ const SharedPortalHome: React.FC = () => {
   const hasLoaded = !loadingProducts && !loadingCollections && !loadingWorkspace;
 
   return (
-    <div className="pb-12">
+    <SharedPortalAccessGate>
       {/* Workspace Header */}
       <div className="bg-gray-50 border-b py-6 px-4 md:px-8 mb-8">
         <div className="flex items-center gap-4">
@@ -216,7 +217,7 @@ const SharedPortalHome: React.FC = () => {
           </div>
         )}
       </section>
-    </div>
+    </SharedPortalAccessGate>
   );
 };
 
