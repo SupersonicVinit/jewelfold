@@ -1,3 +1,4 @@
+
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Package, MessageSquareQuote, FolderOpen, Settings as SettingsIcon, BarChart2 } from 'lucide-react';
@@ -14,14 +15,6 @@ const AppSidebar: FC = () => {
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive('/analytics')}>
-                  <Link to="/analytics">
-                    <BarChart2 size={18} />
-                    <span>Analytics</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/')}>
                   <Link to="/">
@@ -51,6 +44,15 @@ const AppSidebar: FC = () => {
                   <CustomerNavLink />
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              {/* Move Analytics here, below customers */}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive('/analytics')}>
+                  <Link to="/analytics">
+                    <BarChart2 size={18} />
+                    <span>Analytics</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/settings')}>
                   <Link to="/settings">
@@ -66,3 +68,4 @@ const AppSidebar: FC = () => {
     </Sidebar>;
 };
 export default AppSidebar;
+
