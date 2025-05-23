@@ -1,0 +1,99 @@
+
+import { supabase } from "@/integrations/supabase/client";
+import { startOfDay, format, subDays } from "date-fns";
+
+export interface ViewerOverTimeData {
+  date: string;
+  viewers: number;
+}
+
+export interface NewVsExistingData {
+  type: string;
+  count: number;
+}
+
+// Get total viewers over time for the last 30 days
+export const getViewersOverTime = async (workspaceId: string): Promise<ViewerOverTimeData[]> => {
+  const thirtyDaysAgo = subDays(new Date(), 30);
+  
+  const { data, error } = await supabase
+    .from('shared_portal_viewers')
+    .select('viewed_at')
+    .eq('workspace_id', workspaceId)
+    .gte('viewed_at', thirtyDaysAgo.toISOString())
+    .order('viewed_at', { ascending: true });
+
+  if (error) {
+    console.error('Error fetching viewers over time:', error);
+    return [];
+  }
+
+  // Group by date
+  const viewersByDate: Record<string, number> = {};
+  
+  data?.forEach(view => {
+    const date = format(startOfDay(new Date(view.viewed_at)), 'yyyy-MM-dd');
+    viewersByDate[date] = (viewersByDate[date] || 0) + 1;
+  });
+
+  // Create array for last 30 days with zero fill
+  const result: ViewerOverTimeData[] = [];
+  for (let i = 29; i >= 0; i--) {
+    const date = format(subDays(new Date(), i), 'yyyy-MM-dd');
+    result.push({
+      date: format(subDays(new Date(), i), 'MMM dd'),
+      viewers: viewersByDate[date] || 0
+    });
+  }
+
+  return result;
+};
+
+// Get new vs existing users data
+export const getNewVsExistingUsers = async (workspaceId: string): Promise<NewVsExistingData[]> => {
+  const { data, error } = await supabase
+    .from('shared_portal_viewers')
+    .select('customer_id, cookie_id, viewed_at')
+    .eq('workspace_id', workspaceId)
+    .order('viewed_at', { ascending: true });
+
+  if (error) {
+    console.error('Error fetching new vs existing users:', error);
+    return [];
+  }
+
+  if (!data) return [];
+
+  // Track first seen times for each unique viewer
+  const firstSeenTimes: Record<string, string> = {};
+  
+  data.forEach(view => {
+    const viewerId = view.customer_id || view.cookie_id;
+    if (viewerId && !firstSeenTimes[viewerId]) {
+      firstSeenTimes[viewerId] = view.viewed_at;
+    }
+  });
+
+  // Count total views and categorize
+  let newUserViews = 0;
+  let existingUserViews = 0;
+
+  data.forEach(view => {
+    const viewerId = view.customer_id || view.cookie_id;
+    if (viewerId) {
+      const firstSeen = firstSeenTimes[viewerId];
+      const isFirstView = firstSeen === view.viewed_at;
+      
+      if (isFirstView) {
+        newUserViews++;
+      } else {
+        existingUserViews++;
+      }
+    }
+  });
+
+  return [
+    { type: 'New Users', count: newUserViews },
+    { type: 'Existing Users', count: existingUserViews }
+  ];
+};

@@ -543,6 +543,36 @@ export type Database = {
           },
         ]
       }
+      shared_portal_viewers: {
+        Row: {
+          cookie_id: string | null
+          customer_id: string | null
+          id: string
+          ip_address: string | null
+          user_agent: string | null
+          viewed_at: string
+          workspace_id: string
+        }
+        Insert: {
+          cookie_id?: string | null
+          customer_id?: string | null
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          viewed_at?: string
+          workspace_id: string
+        }
+        Update: {
+          cookie_id?: string | null
+          customer_id?: string | null
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          viewed_at?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       workspace_members: {
         Row: {
           created_at: string

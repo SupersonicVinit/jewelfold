@@ -7,17 +7,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-const PRODUCTS_CATEGORY_LABELS: Record<string, string> = {
-  ring: "Ring",
-  necklace: "Necklace",
-  bracelet: "Bracelet",
-  earring: "Earring",
-  pendant: "Pendant",
-  anklet: "Anklet",
-  brooch: "Brooch",
-  watch: "Watch",
-  other: "Other"
-};
+import ViewerAnalytics from "@/components/ViewerAnalytics";
 
 // List for select options
 const materials = ["gold", "silver", "platinum", "imitation"];
@@ -271,10 +261,7 @@ const Analytics = () => {
           </TabsContent>
           {/* VIEWERS TAB */}
           <TabsContent value="viewers">
-            <div className="border bg-muted rounded-lg p-8 text-center min-h-[250px] flex flex-col items-center justify-center">
-              <span className="text-lg font-semibold mb-2">Viewers Analytics</span>
-              <span className="text-muted-foreground">Coming soon.</span>
-            </div>
+            <ViewerAnalytics />
           </TabsContent>
         </Tabs>
       </div>
