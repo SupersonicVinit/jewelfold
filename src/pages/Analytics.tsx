@@ -7,7 +7,6 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-
 const PRODUCTS_CATEGORY_LABELS: Record<string, string> = {
   ring: "Ring",
   necklace: "Necklace",
@@ -17,20 +16,19 @@ const PRODUCTS_CATEGORY_LABELS: Record<string, string> = {
   anklet: "Anklet",
   brooch: "Brooch",
   watch: "Watch",
-  other: "Other",
+  other: "Other"
 };
 
 // List for select options
 const materials = ["gold", "silver", "platinum", "imitation"];
-const categories = [
-  "ring", "necklace", "bracelet", "earring", 
-  "pendant", "anklet", "brooch", "watch", "other"
-];
+const categories = ["ring", "necklace", "bracelet", "earring", "pendant", "anklet", "brooch", "watch", "other"];
 const karats = ["10K", "14K", "18K", "22K", "24K", "N/A"];
 const statuses = ["active", "inactive"];
 
 // Helper to group products by category
-function groupProductsByCategory(products: Array<{ category: string }>) {
+function groupProductsByCategory(products: Array<{
+  category: string;
+}>) {
   const counts: Record<string, number> = {};
   products.forEach(product => {
     const key = product.category || "other";
@@ -38,19 +36,36 @@ function groupProductsByCategory(products: Array<{ category: string }>) {
   });
   return Object.entries(counts).map(([key, value]) => ({
     category: PRODUCTS_CATEGORY_LABELS[key] || key,
-    count: value,
+    count: value
   }));
 }
 
 // Define weight ranges for analytics
-const WEIGHT_RANGES = [
-  { label: '<1g', min: 0, max: 1 },
-  { label: '1-5g', min: 1, max: 5 },
-  { label: '5-10g', min: 5, max: 10 },
-  { label: '10-20g', min: 10, max: 20 },
-  { label: '20-50g', min: 20, max: 50 },
-  { label: '50g+', min: 50, max: Infinity },
-];
+const WEIGHT_RANGES = [{
+  label: '<1g',
+  min: 0,
+  max: 1
+}, {
+  label: '1-5g',
+  min: 1,
+  max: 5
+}, {
+  label: '5-10g',
+  min: 5,
+  max: 10
+}, {
+  label: '10-20g',
+  min: 10,
+  max: 20
+}, {
+  label: '20-50g',
+  min: 20,
+  max: 50
+}, {
+  label: '50g+',
+  min: 50,
+  max: Infinity
+}];
 
 // Helper to parse product weight string to number (if possible)
 function parseWeight(weightStr: string): number | null {
@@ -60,7 +75,9 @@ function parseWeight(weightStr: string): number | null {
 }
 
 // Group products by weight ranges
-function groupProductsByWeightRange(products: Array<{ weight: string }>) {
+function groupProductsByWeightRange(products: Array<{
+  weight: string;
+}>) {
   const counts: Record<string, number> = {};
   products.forEach(product => {
     const weightNum = parseWeight(product.weight);
@@ -78,18 +95,24 @@ function groupProductsByWeightRange(products: Array<{ weight: string }>) {
   // Ensure all ranges are present for chart stability
   return WEIGHT_RANGES.map(range => ({
     range: range.label,
-    count: counts[range.label] || 0,
-  })).concat(counts["Unknown"] ? [{ range: "Unknown", count: counts["Unknown"] }] : []);
+    count: counts[range.label] || 0
+  })).concat(counts["Unknown"] ? [{
+    range: "Unknown",
+    count: counts["Unknown"]
+  }] : []);
 }
-
 const Analytics = () => {
-  const { data: products = [], isLoading, error } = useQuery({
+  const {
+    data: products = [],
+    isLoading,
+    error
+  } = useQuery({
     queryKey: ["products"],
-    queryFn: () => getProducts(),
+    queryFn: () => getProducts()
   });
 
   // FILTER STATE
-  const [selectedMaterial, setSelectedMaterial] = React.useState<string | "">( "");
+  const [selectedMaterial, setSelectedMaterial] = React.useState<string | "">("");
   const [selectedCategory, setSelectedCategory] = React.useState<string | "">("");
   const [selectedKarat, setSelectedKarat] = React.useState<string | "">("");
   const [selectedStatus, setSelectedStatus] = React.useState<string | "">("");
@@ -112,22 +135,13 @@ const Analytics = () => {
   const productCategoryData = React.useMemo(() => {
     return groupProductsByCategory(filteredProducts);
   }, [filteredProducts]);
-
   const productWeightRangeData = React.useMemo(() => {
     return groupProductsByWeightRange(filteredProducts);
   }, [filteredProducts]);
 
   // Count how many active filters
-  const activeFilters = [
-    selectedMaterial,
-    selectedCategory,
-    selectedKarat,
-    selectedStatus,
-    selectedGemstone
-  ].filter(Boolean).length;
-
-  return (
-    <Layout>
+  const activeFilters = [selectedMaterial, selectedCategory, selectedKarat, selectedStatus, selectedGemstone].filter(Boolean).length;
+  return <Layout>
       <div className="max-w-3xl mx-auto mt-10 text-center">
         <div className="flex items-center justify-center gap-2 mb-4">
           <BarChart2 className="text-gold" size={28} />
@@ -147,67 +161,59 @@ const Analytics = () => {
                 {/* Material */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Metal Type</label>
-                  <Select value={selectedMaterial} onValueChange={(v) => setSelectedMaterial(v === "all" ? "" : v)}>
+                  <Select value={selectedMaterial} onValueChange={v => setSelectedMaterial(v === "all" ? "" : v)}>
                     <SelectTrigger className="w-32">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All</SelectItem>
-                      {materials.map((mat) => (
-                        <SelectItem key={mat} value={mat}>{mat.charAt(0).toUpperCase() + mat.slice(1)}</SelectItem>
-                      ))}
+                      {materials.map(mat => <SelectItem key={mat} value={mat}>{mat.charAt(0).toUpperCase() + mat.slice(1)}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 {/* Category */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Category</label>
-                  <Select value={selectedCategory} onValueChange={(v) => setSelectedCategory(v === "all" ? "" : v)}>
+                  <Select value={selectedCategory} onValueChange={v => setSelectedCategory(v === "all" ? "" : v)}>
                     <SelectTrigger className="w-32">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All</SelectItem>
-                      {categories.map((cat) => (
-                        <SelectItem key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</SelectItem>
-                      ))}
+                      {categories.map(cat => <SelectItem key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 {/* Karat */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Karat</label>
-                  <Select value={selectedKarat} onValueChange={(v) => setSelectedKarat(v === "all" ? "" : v)}>
+                  <Select value={selectedKarat} onValueChange={v => setSelectedKarat(v === "all" ? "" : v)}>
                     <SelectTrigger className="w-24">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All</SelectItem>
-                      {karats.map((kar) => (
-                        <SelectItem key={kar} value={kar}>{kar}</SelectItem>
-                      ))}
+                      {karats.map(kar => <SelectItem key={kar} value={kar}>{kar}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 {/* Status */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Status</label>
-                  <Select value={selectedStatus} onValueChange={(v) => setSelectedStatus(v === "all" ? "" : v)}>
+                  <Select value={selectedStatus} onValueChange={v => setSelectedStatus(v === "all" ? "" : v)}>
                     <SelectTrigger className="w-28">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All</SelectItem>
-                      {statuses.map((stat) => (
-                        <SelectItem key={stat} value={stat}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</SelectItem>
-                      ))}
+                      {statuses.map(stat => <SelectItem key={stat} value={stat}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 {/* Gemstone */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Gemstone</label>
-                  <Select value={selectedGemstone} onValueChange={(v) => setSelectedGemstone(v === "all" ? "" : v)}>
+                  <Select value={selectedGemstone} onValueChange={v => setSelectedGemstone(v === "all" ? "" : v)}>
                     <SelectTrigger className="w-28">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
@@ -218,28 +224,21 @@ const Analytics = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                {activeFilters > 0 && (
-                  <Badge variant="secondary" className="ml-3 cursor-pointer" onClick={() => {
-                    setSelectedMaterial("");
-                    setSelectedCategory("");
-                    setSelectedKarat("");
-                    setSelectedStatus("");
-                    setSelectedGemstone("");
-                  }}>
+                {activeFilters > 0 && <Badge variant="secondary" className="ml-3 cursor-pointer" onClick={() => {
+                setSelectedMaterial("");
+                setSelectedCategory("");
+                setSelectedKarat("");
+                setSelectedStatus("");
+                setSelectedGemstone("");
+              }}>
                     Reset Filters ({activeFilters})
-                  </Badge>
-                )}
+                  </Badge>}
               </div>
             </div>
             {/* CHARTS SECTION */}
-            {isLoading ? (
-              <div className="text-muted-foreground py-8">Loading analytics...</div>
-            ) : error ? (
-              <div className="text-destructive py-8">Error loading analytics.</div>
-            ) : (
-              <div>
+            {isLoading ? <div className="text-muted-foreground py-8">Loading analytics...</div> : error ? <div className="text-destructive py-8">Error loading analytics.</div> : <div>
                 <div className="mb-10 text-left">
-                  <h2 className="text-xl font-semibold mb-6">Products</h2>
+                  
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Products per Category</h3>
                     <div className="w-full bg-muted rounded-lg p-4 mb-10">
@@ -268,8 +267,7 @@ const Analytics = () => {
                   </div>
                 </div>
                 {/* Other analytics sections can go here */}
-              </div>
-            )}
+              </div>}
           </TabsContent>
           {/* VIEWERS TAB */}
           <TabsContent value="viewers">
@@ -280,8 +278,6 @@ const Analytics = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </Layout>
-  );
+    </Layout>;
 };
-
 export default Analytics;
