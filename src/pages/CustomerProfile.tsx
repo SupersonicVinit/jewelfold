@@ -179,7 +179,7 @@ export default function CustomerProfile() {
         <TabsContent value="sales">
           <Card>
             <CardContent>
-              {sales.length === 0 ? <div className="my-[50px] px-[31px] py-0">No jewellery sales recorded.</div> : <div className="overflow-x-auto">
+              {sales.length === 0 ? <div className="my-[50px] py-0 px-[30px]">No jewellery sales recorded.</div> : <div className="overflow-x-auto">
                   <table className="w-full text-sm mt-2">
                     <thead>
                       <tr>
