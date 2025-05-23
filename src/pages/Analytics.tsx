@@ -5,6 +5,8 @@ import { BarChart2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getProducts } from "@/services/productService";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 
 const PRODUCTS_CATEGORY_LABELS: Record<string, string> = {
   ring: "Ring",
@@ -17,6 +19,15 @@ const PRODUCTS_CATEGORY_LABELS: Record<string, string> = {
   watch: "Watch",
   other: "Other",
 };
+
+// List for select options
+const materials = ["gold", "silver", "platinum", "imitation"];
+const categories = [
+  "ring", "necklace", "bracelet", "earring", 
+  "pendant", "anklet", "brooch", "watch", "other"
+];
+const karats = ["10K", "14K", "18K", "22K", "24K", "N/A"];
+const statuses = ["active", "inactive"];
 
 // Helper to group products by category
 function groupProductsByCategory(products: Array<{ category: string }>) {
@@ -77,13 +88,43 @@ const Analytics = () => {
     queryFn: () => getProducts(),
   });
 
+  // FILTER STATE
+  const [selectedMaterial, setSelectedMaterial] = React.useState<string | "">( "");
+  const [selectedCategory, setSelectedCategory] = React.useState<string | "">("");
+  const [selectedKarat, setSelectedKarat] = React.useState<string | "">("");
+  const [selectedStatus, setSelectedStatus] = React.useState<string | "">("");
+  const [selectedGemstone, setSelectedGemstone] = React.useState<string | "">(""); // "yes", "no" or ""
+
+  // Filter logic
+  const filteredProducts = React.useMemo(() => {
+    return products.filter((product: any) => {
+      if (selectedMaterial && product.material !== selectedMaterial) return false;
+      if (selectedCategory && product.category !== selectedCategory) return false;
+      if (selectedKarat && product.karat !== selectedKarat) return false;
+      if (selectedStatus && product.status !== selectedStatus) return false;
+      if (selectedGemstone === "yes" && (!Array.isArray(product.gemstones) || product.gemstones.length === 0)) return false;
+      if (selectedGemstone === "no" && Array.isArray(product.gemstones) && product.gemstones.length > 0) return false;
+      return true;
+    });
+  }, [products, selectedMaterial, selectedCategory, selectedKarat, selectedStatus, selectedGemstone]);
+
+  // analytics from filtered products
   const productCategoryData = React.useMemo(() => {
-    return groupProductsByCategory(products);
-  }, [products]);
+    return groupProductsByCategory(filteredProducts);
+  }, [filteredProducts]);
 
   const productWeightRangeData = React.useMemo(() => {
-    return groupProductsByWeightRange(products);
-  }, [products]);
+    return groupProductsByWeightRange(filteredProducts);
+  }, [filteredProducts]);
+
+  // Count how many active filters
+  const activeFilters = [
+    selectedMaterial,
+    selectedCategory,
+    selectedKarat,
+    selectedStatus,
+    selectedGemstone
+  ].filter(Boolean).length;
 
   return (
     <Layout>
@@ -92,6 +133,97 @@ const Analytics = () => {
           <BarChart2 className="text-gold" size={28} />
           <h1 className="text-2xl font-serif font-bold">Analytics</h1>
         </div>
+        {/* FILTERS */}
+        <div className="mb-8 border bg-muted rounded-lg p-4 text-left">
+          <div className="flex flex-wrap gap-4 items-end">
+            {/* Material */}
+            <div>
+              <label className="block mb-1 text-sm font-medium">Metal Type</label>
+              <Select value={selectedMaterial} onValueChange={(v) => setSelectedMaterial(v === "all" ? "" : v)}>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {materials.map((mat) => (
+                    <SelectItem key={mat} value={mat}>{mat.charAt(0).toUpperCase() + mat.slice(1)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Category */}
+            <div>
+              <label className="block mb-1 text-sm font-medium">Category</label>
+              <Select value={selectedCategory} onValueChange={(v) => setSelectedCategory(v === "all" ? "" : v)}>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Karat */}
+            <div>
+              <label className="block mb-1 text-sm font-medium">Karat</label>
+              <Select value={selectedKarat} onValueChange={(v) => setSelectedKarat(v === "all" ? "" : v)}>
+                <SelectTrigger className="w-24">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {karats.map((kar) => (
+                    <SelectItem key={kar} value={kar}>{kar}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Status */}
+            <div>
+              <label className="block mb-1 text-sm font-medium">Status</label>
+              <Select value={selectedStatus} onValueChange={(v) => setSelectedStatus(v === "all" ? "" : v)}>
+                <SelectTrigger className="w-28">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {statuses.map((stat) => (
+                    <SelectItem key={stat} value={stat}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Gemstone */}
+            <div>
+              <label className="block mb-1 text-sm font-medium">Gemstone</label>
+              <Select value={selectedGemstone} onValueChange={(v) => setSelectedGemstone(v === "all" ? "" : v)}>
+                <SelectTrigger className="w-28">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="yes">Yes</SelectItem>
+                  <SelectItem value="no">No</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {activeFilters > 0 && (
+              <Badge variant="secondary" className="ml-3 cursor-pointer" onClick={() => {
+                setSelectedMaterial("");
+                setSelectedCategory("");
+                setSelectedKarat("");
+                setSelectedStatus("");
+                setSelectedGemstone("");
+              }}>
+                Reset Filters ({activeFilters})
+              </Badge>
+            )}
+          </div>
+        </div>
+
         {isLoading ? (
           <div className="text-muted-foreground py-8">Loading analytics...</div>
         ) : error ? (
@@ -137,4 +269,3 @@ const Analytics = () => {
 };
 
 export default Analytics;
-
