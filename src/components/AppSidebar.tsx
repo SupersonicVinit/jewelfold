@@ -1,27 +1,14 @@
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Package, MessageSquareQuote, FolderOpen } from 'lucide-react';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { CustomerNavLink } from "./CustomerNavLink";
-
 const AppSidebar: FC = () => {
   const location = useLocation();
-  
   const isActive = (path: string) => {
     return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
-
-  return (
-    <Sidebar className="hidden md:flex">
+  return <Sidebar className="hidden md:flex">
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
@@ -63,8 +50,6 @@ const AppSidebar: FC = () => {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-    </Sidebar>
-  );
+    </Sidebar>;
 };
-
 export default AppSidebar;
