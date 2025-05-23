@@ -227,7 +227,7 @@ export default function CustomerProfile() {
         <TabsContent value="activity">
           <Card>
             <CardContent>
-              {activityLogs.length === 0 ? <div className="px-[50px] py-[50px] my-[50px]">No activity logs found for this customer.</div> : <ul>
+              {activityLogs.length === 0 ? <div className="my-[50px] px-[30px] py-0">No activity logs found for this customer.</div> : <ul>
                   {activityLogs.map(log => <li key={log.id} className="mb-2">
                       <span className="font-semibold">{log.activity_type}</span>
                       <span className="mx-2 text-xs text-muted-foreground">
