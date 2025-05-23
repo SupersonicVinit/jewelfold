@@ -135,12 +135,12 @@ export function useWorkspace() {
     }
   };
 
-  // Update workspace details
-  const updateWorkspace = async (id: string, name: string) => {
+  // Update workspace details - now accepts partial updates
+  const updateWorkspace = async (id: string, updateObj: Partial<Omit<Workspace, "id">>) => {
     try {
       const { error } = await supabase
         .from('workspaces')
-        .update({ name, updated_at: new Date().toISOString() })
+        .update({ ...updateObj, updated_at: new Date().toISOString() })
         .eq('id', id);
 
       if (error) throw error;

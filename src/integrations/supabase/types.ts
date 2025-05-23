@@ -502,6 +502,47 @@ export type Database = {
           },
         ]
       }
+      shared_portal_requests: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+          phone: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_portal_requests_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_members: {
         Row: {
           created_at: string
@@ -546,6 +587,7 @@ export type Database = {
           logo_url: string | null
           name: string
           owner_id: string
+          shared_portal_visibility: Database["public"]["Enums"]["portal_visibility"]
           updated_at: string
         }
         Insert: {
@@ -556,6 +598,7 @@ export type Database = {
           logo_url?: string | null
           name: string
           owner_id: string
+          shared_portal_visibility?: Database["public"]["Enums"]["portal_visibility"]
           updated_at?: string
         }
         Update: {
@@ -566,6 +609,7 @@ export type Database = {
           logo_url?: string | null
           name?: string
           owner_id?: string
+          shared_portal_visibility?: Database["public"]["Enums"]["portal_visibility"]
           updated_at?: string
         }
         Relationships: []
@@ -578,7 +622,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      portal_visibility: "public" | "private"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -693,6 +737,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      portal_visibility: ["public", "private"],
+    },
   },
 } as const
