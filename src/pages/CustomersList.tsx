@@ -1,10 +1,20 @@
+
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceContext } from "@/context/WorkspaceProvider";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Plus, Edit, Trash2, MoreVertical } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogFooter, AlertDialogAction } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 // Customers Table Row definition
 export interface Customer {
@@ -22,6 +32,9 @@ export default function CustomersList() {
   } = useWorkspaceContext();
   const [customers, setCustomers] = useState<CustomerWithLastActive[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteDialog, setDeleteDialog] = useState<null | string>(null); // customer id
+  const navigate = useNavigate();
+
   useEffect(() => {
     async function fetchCustomersAndActivity() {
       if (!currentWorkspace) return;
@@ -63,6 +76,21 @@ export default function CustomersList() {
     }
     fetchCustomersAndActivity();
   }, [currentWorkspace]);
+
+  const handleDelete = async (id: string) => {
+    setDeleteDialog(null);
+    const { error } = await supabase
+      .from("customers")
+      .delete()
+      .eq("id", id);
+    if (error) {
+      toast.error("Failed to delete customer");
+      return;
+    }
+    setCustomers(customers.filter((c) => c.id !== id));
+    toast.success("Customer deleted");
+  };
+
   return <div className="px-[35px] py-[35px]">
       <div className="flex items-center justify-between mb-6 my-[60px] px-0 mx-[10px]">
         <h1 className="text-2xl font-bold">Customers</h1>
@@ -81,24 +109,74 @@ export default function CustomersList() {
                 <TableHead>Mobile</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Last Active</TableHead>
+                <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {customers.map(customer => <TableRow key={customer.id} className="cursor-pointer hover:bg-accent transition" onClick={() => window.open(`/customers/${customer.id}`, "_self")}>
-                  <TableCell className="font-medium">
+              {customers.map(customer => (
+                <TableRow key={customer.id} className="hover:bg-accent transition">
+                  <TableCell className="font-medium cursor-pointer" onClick={() => window.open(`/customers/${customer.id}`, "_self")}>
                     {customer.name}
                   </TableCell>
-                  <TableCell>
+                  <TableCell onClick={() => window.open(`/customers/${customer.id}`, "_self")} className="cursor-pointer">
                     {customer.mobile || "--"}
                   </TableCell>
-                  <TableCell>
+                  <TableCell onClick={() => window.open(`/customers/${customer.id}`, "_self")} className="cursor-pointer">
                     {/* Location not in schema yet */}
                     --
                   </TableCell>
-                  <TableCell>
+                  <TableCell onClick={() => window.open(`/customers/${customer.id}`, "_self")} className="cursor-pointer">
                     {customer.lastActive ? new Date(customer.lastActive).toLocaleString() : "--"}
                   </TableCell>
-                </TableRow>)}
+                  <TableCell className="pr-2 text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="p-1 px-2 outline-none focus:ring-0">
+                          <MoreVertical size={20} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-32">
+                        <DropdownMenuItem
+                          onClick={() => navigate(`/customers/${customer.id}/edit`)}
+                        >
+                          <Edit className="mr-2" size={16} /> Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <AlertDialog open={deleteDialog === customer.id} onOpenChange={(open) => setDeleteDialog(open ? customer.id : null)}>
+                          <AlertDialogTrigger asChild>
+                            <DropdownMenuItem
+                              onSelect={e => {
+                                e.preventDefault();
+                                setDeleteDialog(customer.id);
+                              }}
+                              className="text-red-600"
+                            >
+                              <Trash2 className="mr-2" size={16} /> Delete
+                            </DropdownMenuItem>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Customer?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete <b>{customer.name}</b>? This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-red-600 hover:bg-red-700 text-white"
+                                onClick={() => handleDelete(customer.id)}
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </div>}
