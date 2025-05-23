@@ -27,6 +27,8 @@ export function SharedPortalAccessGate({ workspaceId = SHARED_WORKSPACE_ID, chil
   // Helper: Check existing access in localStorage
   const checkAccess = useCallback(async () => {
     setStatus("checking");
+    console.log("[SharedPortalAccessGate] Checking access for workspaceId:", workspaceId);
+
     // 1. Fetch shared_portal_visibility from workspace
     let visibility: "public" | "private" = "public";
     try {
@@ -35,43 +37,55 @@ export function SharedPortalAccessGate({ workspaceId = SHARED_WORKSPACE_ID, chil
         .select("shared_portal_visibility")
         .eq("id", workspaceId)
         .maybeSingle();
-      if (error) throw error;
+      console.log("[SharedPortalAccessGate] Supabase workspace fetch result:", { data, error });
       visibility = data?.shared_portal_visibility ?? "public";
+      console.log("[SharedPortalAccessGate] Portal visibility for workspace:", visibility);
       if (visibility === "public") {
         setStatus("public");
+        console.log("[SharedPortalAccessGate] Portal is public, granting access");
         return;
       }
-    } catch {
+    } catch (e) {
+      console.log("[SharedPortalAccessGate] Error while fetching portal visibility, defaulting to public.", e);
       setStatus("public");
       return;
     }
     // 2. If private, check for accepted access token in localStorage
     const localAccess = localStorage.getItem(GATE_KEY(workspaceId));
+    console.log("[SharedPortalAccessGate] localStorage key:", GATE_KEY(workspaceId), "value:", localAccess);
     if (localAccess) {
       try {
         const token = JSON.parse(localAccess);
+        console.log("[SharedPortalAccessGate] Parsed localAccess token", token);
         if (token.status === "accepted" && token.requestId) {
           setStatus("accepted");
           setRequestId(token.requestId);
+          console.log("[SharedPortalAccessGate] Found accepted access - granting access");
           return;
         } 
         if (token.status === "rejected" && token.requestId) {
           setStatus("rejected");
           setRequestId(token.requestId);
+          console.log("[SharedPortalAccessGate] Found rejected request - access denied");
           return;
         }
         if (token.status === "waiting" && token.requestId) {
           setStatus("waiting");
           setRequestId(token.requestId);
+          console.log("[SharedPortalAccessGate] Found waiting request - polling status");
           return;
         }
-      } catch {}
+      } catch (err) {
+        console.log("[SharedPortalAccessGate] Error parsing localAccess:", err);
+      }
     }
+    console.log("[SharedPortalAccessGate] No valid access found - must request access");
     setStatus("need-request");
   }, [workspaceId]);
 
   // Check on mount
   useEffect(() => {
+    console.log("[SharedPortalAccessGate] useEffect - checking access on mount/workspaceId change");
     checkAccess();
   }, [checkAccess]);
 
