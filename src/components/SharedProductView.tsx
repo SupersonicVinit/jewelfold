@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import QuotationRequestForm from './QuotationRequestForm';
+import WatermarkOverlay from './WatermarkOverlay';
+import { usePrintScreenDetection } from '@/hooks/usePrintScreenDetection';
 
 interface SharedProductViewProps {
   product: Product | null;
@@ -75,8 +77,14 @@ const SharedProductView: FC<SharedProductViewProps> = ({ product, loading, isSha
     }
   };
 
+  // Add screenshot detection for shared view only
+  usePrintScreenDetection({
+    blurPage: !!isSharedView
+  });
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      {isSharedView && <WatermarkOverlay />}
       <div className="flex items-center justify-between mb-6">
         <Button
           variant="ghost"

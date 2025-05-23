@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Eye } from 'lucide-react';
 import { SharedPortalAccessGate } from "@/components/shared/SharedPortalAccessGate";
+import WatermarkOverlay from '@/components/WatermarkOverlay';
+import { usePrintScreenDetection } from '@/hooks/usePrintScreenDetection';
 
 const SharedProducts: React.FC = () => {
   const navigate = useNavigate();
@@ -18,6 +20,8 @@ const SharedProducts: React.FC = () => {
       localStorage.setItem('currentWorkspaceId', SHARED_WORKSPACE_ID);
     }
   }, []);
+
+  usePrintScreenDetection({ blurPage: true });
 
   const { data: products, isLoading } = useQuery({
     queryKey: ['shared-products', SHARED_WORKSPACE_ID],
@@ -55,74 +59,77 @@ const SharedProducts: React.FC = () => {
 
   return (
     <SharedPortalAccessGate>
-      <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-serif mb-4">Products</h1>
-          <p className="text-muted-foreground">
-            Browse our exclusive collection of fine jewelry
-          </p>
-        </div>
-        
-        {activeProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {activeProducts.map((product) => (
-              <Card key={product.id} className="overflow-hidden hover:shadow-md transition-shadow">
-                <div className="aspect-square relative overflow-hidden">
-                  {product.images.length > 0 ? (
-                    <img 
-                      src={product.images[0].url} 
-                      alt={product.name} 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-muted flex items-center justify-center">
-                      No image
-                    </div>
-                  )}
-                </div>
-                
-                <CardContent className="p-4">
-                  <h3 className="font-semibold line-clamp-1 mb-1">{product.name}</h3>
-                  
-                  <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    {product.material && (
-                      <Badge variant="outline">
-                        {capitalize(product.material)}
-                      </Badge>
-                    )}
-                    {product.karat && (
-                      <Badge variant="outline">{product.karat}</Badge>
-                    )}
-                  </div>
-                  
-                  <div className="flex justify-between items-center mt-4">
-                    <div className="font-medium text-gold">
-                      {product.priceOnRequest 
-                        ? 'Price on Request' 
-                        : formatPrice(product.price)
-                      }
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="gap-1"
-                      onClick={() => navigate(`/shared/product/${product.id}`)}
-                    >
-                      <Eye className="h-4 w-4" />
-                      View
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12 border rounded-lg">
+      <div className="relative">
+        <WatermarkOverlay />
+        <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
+          <div className="mb-8">
+            <h1 className="text-3xl font-serif mb-4">Products</h1>
             <p className="text-muted-foreground">
-              No active products available at the moment.
+              Browse our exclusive collection of fine jewelry
             </p>
           </div>
-        )}
+          
+          {activeProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {activeProducts.map((product) => (
+                <Card key={product.id} className="overflow-hidden hover:shadow-md transition-shadow">
+                  <div className="aspect-square relative overflow-hidden">
+                    {product.images.length > 0 ? (
+                      <img 
+                        src={product.images[0].url} 
+                        alt={product.name} 
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-muted flex items-center justify-center">
+                        No image
+                      </div>
+                    )}
+                  </div>
+                  
+                  <CardContent className="p-4">
+                    <h3 className="font-semibold line-clamp-1 mb-1">{product.name}</h3>
+                    
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      {product.material && (
+                        <Badge variant="outline">
+                          {capitalize(product.material)}
+                        </Badge>
+                      )}
+                      {product.karat && (
+                        <Badge variant="outline">{product.karat}</Badge>
+                      )}
+                    </div>
+                    
+                    <div className="flex justify-between items-center mt-4">
+                      <div className="font-medium text-gold">
+                        {product.priceOnRequest 
+                          ? 'Price on Request' 
+                          : formatPrice(product.price)
+                        }
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="gap-1"
+                        onClick={() => navigate(`/shared/product/${product.id}`)}
+                      >
+                        <Eye className="h-4 w-4" />
+                        View
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 border rounded-lg">
+              <p className="text-muted-foreground">
+                No active products available at the moment.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </SharedPortalAccessGate>
   );
