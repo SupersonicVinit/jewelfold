@@ -52,18 +52,21 @@ const Analytics = () => {
           <div className="text-destructive py-8">Error loading analytics.</div>
         ) : (
           <div>
-            <div className="mb-8">
-              <h2 className="text-lg font-semibold mb-2 text-left">Products per Category</h2>
-              <div className="w-full bg-muted rounded-lg p-4">
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={productCategoryData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="category" />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#be9b52" />
-                  </BarChart>
-                </ResponsiveContainer>
+            <div className="mb-10 text-left">
+              <h2 className="text-xl font-semibold mb-6">Products</h2>
+              <div>
+                <h3 className="text-lg font-semibold mb-2">Products per Category</h3>
+                <div className="w-full bg-muted rounded-lg p-4">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={productCategoryData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="category" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="#be9b52" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
             </div>
             {/* Other analytics sections can go here */}
