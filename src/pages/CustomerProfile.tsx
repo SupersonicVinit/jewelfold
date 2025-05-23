@@ -148,16 +148,15 @@ export default function CustomerProfile() {
         </Link>
       </div>;
   }
-  return (
-    <div className="px-[30px] py-[80px] my-[10px] mx-[10px]">
-      <div className="mb-4">
+  return <div className="px-[30px] py-[80px] my-[10px] mx-[10px]">
+      <div className="mb-4 mx-0">
         <Link to="/customers">
           <Button variant="outline" className="px-[10px] mx-0">
             Back to Customers
           </Button>
         </Link>
       </div>
-      <h1 className="text-2xl font-bold mb-4">{customer.name}</h1>
+      <h1 className="text-2xl font-bold mb-4 my-[29px]">{customer.name}</h1>
       <Tabs defaultValue="info" value={activeTab} onValueChange={setActiveTab} className="mb-4">
         <TabsList className="mx-0 px-[10px] rounded-none">
           <TabsTrigger value="info">Info</TabsTrigger>
@@ -270,6 +269,5 @@ export default function CustomerProfile() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
-  );
+    </div>;
 }
