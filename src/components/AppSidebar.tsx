@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Package, MessageSquareQuote, FolderOpen, Settings as SettingsIcon } from 'lucide-react';
+import { Package, MessageSquareQuote, FolderOpen, Settings as SettingsIcon, BarChart2 } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { CustomerNavLink } from "./CustomerNavLink";
 const AppSidebar: FC = () => {
@@ -15,6 +15,14 @@ const AppSidebar: FC = () => {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive('/analytics')}>
+                  <Link to="/analytics">
+                    <BarChart2 size={18} />
+                    <span>Analytics</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/')}>
                   <Link to="/">
                     <Package size={18} />
@@ -22,7 +30,6 @@ const AppSidebar: FC = () => {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/collections')}>
                   <Link to="/collections">
@@ -31,7 +38,6 @@ const AppSidebar: FC = () => {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/quotations')}>
                   <Link to="/quotations">
@@ -40,13 +46,11 @@ const AppSidebar: FC = () => {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/customers')}>
                   <CustomerNavLink />
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive('/settings')}>
                   <Link to="/settings">

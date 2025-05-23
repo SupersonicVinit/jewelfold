@@ -27,6 +27,7 @@ import CustomersList from "./pages/CustomersList";
 import CustomerProfile from "./pages/CustomerProfile";
 import CustomerCreate from "./pages/CustomerCreate";
 import Settings from "./pages/Settings";
+import Analytics from "./pages/Analytics";
 
 // Create a new QueryClient instance
 const queryClient = new QueryClient();
@@ -61,6 +62,7 @@ const App = () => {
               <Route path="/customers/new" element={<ProtectedRoute><CustomerCreate /></ProtectedRoute>} />
               <Route path="/customers/:id" element={<ProtectedRoute><CustomerProfile /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+              <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </WorkspaceProvider>
