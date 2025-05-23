@@ -1,18 +1,10 @@
-
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceContext } from "@/context/WorkspaceProvider";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 // Customers Table Row definition
 export interface Customer {
@@ -21,28 +13,27 @@ export interface Customer {
   mobile?: string;
   email?: string;
 }
-
 interface CustomerWithLastActive extends Customer {
   lastActive?: string; // ISO string or undefined
 }
-
 export default function CustomersList() {
-  const { currentWorkspace } = useWorkspaceContext();
+  const {
+    currentWorkspace
+  } = useWorkspaceContext();
   const [customers, setCustomers] = useState<CustomerWithLastActive[]>([]);
   const [loading, setLoading] = useState(true);
-
   useEffect(() => {
     async function fetchCustomersAndActivity() {
       if (!currentWorkspace) return;
       setLoading(true);
 
       // Fetch customers
-      const { data: customers, error } = await supabase
-        .from("customers")
-        .select("id, name, mobile, email")
-        .eq("workspace_id", currentWorkspace.id)
-        .order("created_at", { ascending: false });
-
+      const {
+        data: customers,
+        error
+      } = await supabase.from("customers").select("id, name, mobile, email").eq("workspace_id", currentWorkspace.id).order("created_at", {
+        ascending: false
+      });
       if (!customers) {
         setCustomers([]);
         setLoading(false);
@@ -50,36 +41,30 @@ export default function CustomersList() {
       }
 
       // Fetch last activity for each customer (one query for all)
-      const { data: activityLogs } = await supabase
-        .from("customer_activity_logs")
-        .select("customer_id, created_at")
-        .eq("workspace_id", currentWorkspace.id);
+      const {
+        data: activityLogs
+      } = await supabase.from("customer_activity_logs").select("customer_id, created_at").eq("workspace_id", currentWorkspace.id);
 
       // Map customerId -> latest created_at date
       const lastActiveMap: Record<string, string> = {};
       if (activityLogs) {
-        activityLogs.forEach((log) => {
+        activityLogs.forEach(log => {
           const prev = lastActiveMap[log.customer_id];
           if (!prev || new Date(log.created_at) > new Date(prev)) {
             lastActiveMap[log.customer_id] = log.created_at;
           }
         });
       }
-
-      setCustomers(
-        customers.map((customer) => ({
-          ...customer,
-          lastActive: lastActiveMap[customer.id],
-        }))
-      );
+      setCustomers(customers.map(customer => ({
+        ...customer,
+        lastActive: lastActiveMap[customer.id]
+      })));
       setLoading(false);
     }
     fetchCustomersAndActivity();
   }, [currentWorkspace]);
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+  return <div className="px-[35px] py-[35px]">
+      <div className="flex items-center justify-between mb-6 my-[60px] px-0 mx-[10px]">
         <h1 className="text-2xl font-bold">Customers</h1>
         <Button asChild>
           <Link to="/customers/new">
@@ -88,12 +73,7 @@ export default function CustomersList() {
           </Link>
         </Button>
       </div>
-      {loading ? (
-        <div>Loading…</div>
-      ) : customers.length === 0 ? (
-        <div className="text-sm text-muted-foreground">No customers found.</div>
-      ) : (
-        <div className="rounded-xl border bg-card">
+      {loading ? <div>Loading…</div> : customers.length === 0 ? <div className="text-sm text-muted-foreground">No customers found.</div> : <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -104,14 +84,7 @@ export default function CustomersList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {customers.map((customer) => (
-                <TableRow
-                  key={customer.id}
-                  className="cursor-pointer hover:bg-accent transition"
-                  onClick={() =>
-                    window.open(`/customers/${customer.id}`, "_self")
-                  }
-                >
+              {customers.map(customer => <TableRow key={customer.id} className="cursor-pointer hover:bg-accent transition" onClick={() => window.open(`/customers/${customer.id}`, "_self")}>
                   <TableCell className="font-medium">
                     {customer.name}
                   </TableCell>
@@ -123,16 +96,11 @@ export default function CustomersList() {
                     --
                   </TableCell>
                   <TableCell>
-                    {customer.lastActive
-                      ? new Date(customer.lastActive).toLocaleString()
-                      : "--"}
+                    {customer.lastActive ? new Date(customer.lastActive).toLocaleString() : "--"}
                   </TableCell>
-                </TableRow>
-              ))}
+                </TableRow>)}
             </TableBody>
           </Table>
-        </div>
-      )}
-    </div>
-  );
+        </div>}
+    </div>;
 }
