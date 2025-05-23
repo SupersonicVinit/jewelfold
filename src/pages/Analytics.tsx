@@ -1,4 +1,3 @@
-
 import React from "react";
 import Layout from "@/components/Layout";
 import { BarChart2 } from "lucide-react";
@@ -7,6 +6,7 @@ import { getProducts } from "@/services/productService";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 const PRODUCTS_CATEGORY_LABELS: Record<string, string> = {
   ring: "Ring",
@@ -133,136 +133,152 @@ const Analytics = () => {
           <BarChart2 className="text-gold" size={28} />
           <h1 className="text-2xl font-serif font-bold">Analytics</h1>
         </div>
-        {/* FILTERS */}
-        <div className="mb-8 border bg-muted rounded-lg p-4 text-left">
-          <div className="flex flex-wrap gap-4 items-end">
-            {/* Material */}
-            <div>
-              <label className="block mb-1 text-sm font-medium">Metal Type</label>
-              <Select value={selectedMaterial} onValueChange={(v) => setSelectedMaterial(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-32">
-                  <SelectValue placeholder="All" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  {materials.map((mat) => (
-                    <SelectItem key={mat} value={mat}>{mat.charAt(0).toUpperCase() + mat.slice(1)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {/* Category */}
-            <div>
-              <label className="block mb-1 text-sm font-medium">Category</label>
-              <Select value={selectedCategory} onValueChange={(v) => setSelectedCategory(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-32">
-                  <SelectValue placeholder="All" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {/* Karat */}
-            <div>
-              <label className="block mb-1 text-sm font-medium">Karat</label>
-              <Select value={selectedKarat} onValueChange={(v) => setSelectedKarat(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-24">
-                  <SelectValue placeholder="All" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  {karats.map((kar) => (
-                    <SelectItem key={kar} value={kar}>{kar}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {/* Status */}
-            <div>
-              <label className="block mb-1 text-sm font-medium">Status</label>
-              <Select value={selectedStatus} onValueChange={(v) => setSelectedStatus(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-28">
-                  <SelectValue placeholder="All" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  {statuses.map((stat) => (
-                    <SelectItem key={stat} value={stat}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {/* Gemstone */}
-            <div>
-              <label className="block mb-1 text-sm font-medium">Gemstone</label>
-              <Select value={selectedGemstone} onValueChange={(v) => setSelectedGemstone(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-28">
-                  <SelectValue placeholder="All" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="no">No</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            {activeFilters > 0 && (
-              <Badge variant="secondary" className="ml-3 cursor-pointer" onClick={() => {
-                setSelectedMaterial("");
-                setSelectedCategory("");
-                setSelectedKarat("");
-                setSelectedStatus("");
-                setSelectedGemstone("");
-              }}>
-                Reset Filters ({activeFilters})
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        {isLoading ? (
-          <div className="text-muted-foreground py-8">Loading analytics...</div>
-        ) : error ? (
-          <div className="text-destructive py-8">Error loading analytics.</div>
-        ) : (
-          <div>
-            <div className="mb-10 text-left">
-              <h2 className="text-xl font-semibold mb-6">Products</h2>
-              <div>
-                <h3 className="text-lg font-semibold mb-2">Products per Category</h3>
-                <div className="w-full bg-muted rounded-lg p-4 mb-10">
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={productCategoryData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="category" />
-                      <YAxis allowDecimals={false} />
-                      <Tooltip />
-                      <Bar dataKey="count" fill="#be9b52" />
-                    </BarChart>
-                  </ResponsiveContainer>
+        {/* Subsection Tabs */}
+        <Tabs defaultValue="products" className="w-full text-left">
+          <TabsList className="mb-6">
+            <TabsTrigger value="products">Products</TabsTrigger>
+            <TabsTrigger value="viewers">Viewers</TabsTrigger>
+          </TabsList>
+          {/* PRODUCTS TAB */}
+          <TabsContent value="products">
+            {/* FILTERS */}
+            <div className="mb-8 border bg-muted rounded-lg p-4 text-left">
+              <div className="flex flex-wrap gap-4 items-end">
+                {/* Material */}
+                <div>
+                  <label className="block mb-1 text-sm font-medium">Metal Type</label>
+                  <Select value={selectedMaterial} onValueChange={(v) => setSelectedMaterial(v === "all" ? "" : v)}>
+                    <SelectTrigger className="w-32">
+                      <SelectValue placeholder="All" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      {materials.map((mat) => (
+                        <SelectItem key={mat} value={mat}>{mat.charAt(0).toUpperCase() + mat.slice(1)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-
-                <h3 className="text-lg font-semibold mb-2">Products per Weight Range</h3>
-                <div className="w-full bg-muted rounded-lg p-4">
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={productWeightRangeData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="range" />
-                      <YAxis allowDecimals={false} />
-                      <Tooltip />
-                      <Bar dataKey="count" fill="#1a237e" />
-                    </BarChart>
-                  </ResponsiveContainer>
+                {/* Category */}
+                <div>
+                  <label className="block mb-1 text-sm font-medium">Category</label>
+                  <Select value={selectedCategory} onValueChange={(v) => setSelectedCategory(v === "all" ? "" : v)}>
+                    <SelectTrigger className="w-32">
+                      <SelectValue placeholder="All" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
+                {/* Karat */}
+                <div>
+                  <label className="block mb-1 text-sm font-medium">Karat</label>
+                  <Select value={selectedKarat} onValueChange={(v) => setSelectedKarat(v === "all" ? "" : v)}>
+                    <SelectTrigger className="w-24">
+                      <SelectValue placeholder="All" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      {karats.map((kar) => (
+                        <SelectItem key={kar} value={kar}>{kar}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {/* Status */}
+                <div>
+                  <label className="block mb-1 text-sm font-medium">Status</label>
+                  <Select value={selectedStatus} onValueChange={(v) => setSelectedStatus(v === "all" ? "" : v)}>
+                    <SelectTrigger className="w-28">
+                      <SelectValue placeholder="All" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      {statuses.map((stat) => (
+                        <SelectItem key={stat} value={stat}>{stat.charAt(0).toUpperCase() + stat.slice(1)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {/* Gemstone */}
+                <div>
+                  <label className="block mb-1 text-sm font-medium">Gemstone</label>
+                  <Select value={selectedGemstone} onValueChange={(v) => setSelectedGemstone(v === "all" ? "" : v)}>
+                    <SelectTrigger className="w-28">
+                      <SelectValue placeholder="All" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      <SelectItem value="yes">Yes</SelectItem>
+                      <SelectItem value="no">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                {activeFilters > 0 && (
+                  <Badge variant="secondary" className="ml-3 cursor-pointer" onClick={() => {
+                    setSelectedMaterial("");
+                    setSelectedCategory("");
+                    setSelectedKarat("");
+                    setSelectedStatus("");
+                    setSelectedGemstone("");
+                  }}>
+                    Reset Filters ({activeFilters})
+                  </Badge>
+                )}
               </div>
             </div>
-            {/* Other analytics sections can go here */}
-          </div>
-        )}
+            {/* CHARTS SECTION */}
+            {isLoading ? (
+              <div className="text-muted-foreground py-8">Loading analytics...</div>
+            ) : error ? (
+              <div className="text-destructive py-8">Error loading analytics.</div>
+            ) : (
+              <div>
+                <div className="mb-10 text-left">
+                  <h2 className="text-xl font-semibold mb-6">Products</h2>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-2">Products per Category</h3>
+                    <div className="w-full bg-muted rounded-lg p-4 mb-10">
+                      <ResponsiveContainer width="100%" height={300}>
+                        <BarChart data={productCategoryData}>
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="category" />
+                          <YAxis allowDecimals={false} />
+                          <Tooltip />
+                          <Bar dataKey="count" fill="#be9b52" />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2">Products per Weight Range</h3>
+                    <div className="w-full bg-muted rounded-lg p-4">
+                      <ResponsiveContainer width="100%" height={300}>
+                        <BarChart data={productWeightRangeData}>
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="range" />
+                          <YAxis allowDecimals={false} />
+                          <Tooltip />
+                          <Bar dataKey="count" fill="#1a237e" />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                </div>
+                {/* Other analytics sections can go here */}
+              </div>
+            )}
+          </TabsContent>
+          {/* VIEWERS TAB */}
+          <TabsContent value="viewers">
+            <div className="border bg-muted rounded-lg p-8 text-center min-h-[250px] flex flex-col items-center justify-center">
+              <span className="text-lg font-semibold mb-2">Viewers Analytics</span>
+              <span className="text-muted-foreground">Coming soon.</span>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </Layout>
   );
