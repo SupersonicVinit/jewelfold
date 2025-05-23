@@ -1,3 +1,4 @@
+
 import React from "react";
 import Layout from "@/components/Layout";
 import { BarChart2 } from "lucide-react";
@@ -14,6 +15,19 @@ const materials = ["gold", "silver", "platinum", "imitation"];
 const categories = ["ring", "necklace", "bracelet", "earring", "pendant", "anklet", "brooch", "watch", "other"];
 const karats = ["10K", "14K", "18K", "22K", "24K", "N/A"];
 const statuses = ["active", "inactive"];
+
+// Category labels mapping
+const PRODUCTS_CATEGORY_LABELS: Record<string, string> = {
+  ring: "Ring",
+  necklace: "Necklace", 
+  bracelet: "Bracelet",
+  earring: "Earring",
+  pendant: "Pendant",
+  anklet: "Anklet",
+  brooch: "Brooch",
+  watch: "Watch",
+  other: "Other"
+};
 
 // Helper to group products by category
 function groupProductsByCategory(products: Array<{
@@ -91,6 +105,7 @@ function groupProductsByWeightRange(products: Array<{
     count: counts["Unknown"]
   }] : []);
 }
+
 const Analytics = () => {
   const {
     data: products = [],
@@ -125,24 +140,29 @@ const Analytics = () => {
   const productCategoryData = React.useMemo(() => {
     return groupProductsByCategory(filteredProducts);
   }, [filteredProducts]);
+  
   const productWeightRangeData = React.useMemo(() => {
     return groupProductsByWeightRange(filteredProducts);
   }, [filteredProducts]);
 
   // Count how many active filters
   const activeFilters = [selectedMaterial, selectedCategory, selectedKarat, selectedStatus, selectedGemstone].filter(Boolean).length;
-  return <Layout>
+  
+  return (
+    <Layout>
       <div className="max-w-3xl mx-auto mt-10 text-center">
         <div className="flex items-center justify-center gap-2 mb-4">
           <BarChart2 className="text-gold" size={28} />
           <h1 className="text-2xl font-serif font-bold">Analytics</h1>
         </div>
+        
         {/* Subsection Tabs */}
         <Tabs defaultValue="products" className="w-full text-left">
           <TabsList className="mb-6">
             <TabsTrigger value="products">Products</TabsTrigger>
             <TabsTrigger value="viewers">Viewers</TabsTrigger>
           </TabsList>
+          
           {/* PRODUCTS TAB */}
           <TabsContent value="products">
             {/* FILTERS */}
@@ -161,6 +181,7 @@ const Analytics = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                
                 {/* Category */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Category</label>
@@ -174,6 +195,7 @@ const Analytics = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                
                 {/* Karat */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Karat</label>
@@ -187,6 +209,7 @@ const Analytics = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                
                 {/* Status */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Status</label>
@@ -200,6 +223,7 @@ const Analytics = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                
                 {/* Gemstone */}
                 <div>
                   <label className="block mb-1 text-sm font-medium">Gemstone</label>
@@ -214,21 +238,33 @@ const Analytics = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                {activeFilters > 0 && <Badge variant="secondary" className="ml-3 cursor-pointer" onClick={() => {
-                setSelectedMaterial("");
-                setSelectedCategory("");
-                setSelectedKarat("");
-                setSelectedStatus("");
-                setSelectedGemstone("");
-              }}>
+                
+                {activeFilters > 0 && (
+                  <Badge 
+                    variant="secondary" 
+                    className="ml-3 cursor-pointer" 
+                    onClick={() => {
+                      setSelectedMaterial("");
+                      setSelectedCategory("");
+                      setSelectedKarat("");
+                      setSelectedStatus("");
+                      setSelectedGemstone("");
+                    }}
+                  >
                     Reset Filters ({activeFilters})
-                  </Badge>}
+                  </Badge>
+                )}
               </div>
             </div>
+            
             {/* CHARTS SECTION */}
-            {isLoading ? <div className="text-muted-foreground py-8">Loading analytics...</div> : error ? <div className="text-destructive py-8">Error loading analytics.</div> : <div>
+            {isLoading ? (
+              <div className="text-muted-foreground py-8">Loading analytics...</div>
+            ) : error ? (
+              <div className="text-destructive py-8">Error loading analytics.</div>
+            ) : (
+              <div>
                 <div className="mb-10 text-left">
-                  
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Products per Category</h3>
                     <div className="w-full bg-muted rounded-lg p-4 mb-10">
@@ -242,6 +278,7 @@ const Analytics = () => {
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
+                    
                     <h3 className="text-lg font-semibold mb-2">Products per Weight Range</h3>
                     <div className="w-full bg-muted rounded-lg p-4">
                       <ResponsiveContainer width="100%" height={300}>
@@ -256,15 +293,18 @@ const Analytics = () => {
                     </div>
                   </div>
                 </div>
-                {/* Other analytics sections can go here */}
-              </div>}
+              </div>
+            )}
           </TabsContent>
+          
           {/* VIEWERS TAB */}
           <TabsContent value="viewers">
             <ViewerAnalytics />
           </TabsContent>
         </Tabs>
       </div>
-    </Layout>;
+    </Layout>
+  );
 };
+
 export default Analytics;
