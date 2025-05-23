@@ -12,6 +12,7 @@ export interface Workspace {
   description?: string; // ADDED
   logo_url?: string;    // ADDED
   image_url?: string;   // ADDED
+  shared_portal_visibility: "public" | "private"; // ADDED FOR SHARED PORTAL SECTION
 }
 
 export interface WorkspaceMember {

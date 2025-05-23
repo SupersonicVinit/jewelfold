@@ -9,7 +9,7 @@ interface WorkspaceContextType {
   fetchWorkspaces: () => Promise<void>;
   switchWorkspace: (workspaceId: string) => void;
   createWorkspace: (name: string) => Promise<any>;
-  updateWorkspace: (id: string, name: string) => Promise<boolean>;
+  updateWorkspace: (id: string, updateObj: Partial<Omit<Workspace, "id">>) => Promise<boolean>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);

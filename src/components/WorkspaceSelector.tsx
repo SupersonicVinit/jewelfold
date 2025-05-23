@@ -44,7 +44,7 @@ export function WorkspaceSelector() {
 
   const handleEditWorkspace = async () => {
     if (editWorkspaceId && editWorkspaceName.trim()) {
-      await updateWorkspace(editWorkspaceId, editWorkspaceName.trim());
+      await updateWorkspace(editWorkspaceId, { name: editWorkspaceName.trim() });
       setEditWorkspaceId(null);
       setEditWorkspaceName('');
       setIsEditDialogOpen(false);

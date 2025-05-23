@@ -32,10 +32,13 @@ export const SettingsSharedPortalSection: React.FC = () => {
 
   // Update the visibility when workspace changes
   useEffect(() => {
-    if (currentWorkspace?.shared_portal_visibility && currentWorkspace.shared_portal_visibility !== visibility) {
+    if (
+      currentWorkspace?.shared_portal_visibility &&
+      currentWorkspace.shared_portal_visibility !== visibility
+    ) {
       setVisibility(currentWorkspace.shared_portal_visibility as PortalVisibility);
     }
-  // eslint-disable-next-line
+    // eslint-disable-next-line
   }, [currentWorkspace?.shared_portal_visibility]);
 
   // Fetch all portal requests if private
@@ -83,14 +86,25 @@ export const SettingsSharedPortalSection: React.FC = () => {
   const handleAction = async (id: string, status: "accepted" | "rejected") => {
     if (!currentWorkspace?.id) return;
     setProcessingId(id);
+
+    // Get the current user ID to be stored in reviewed_by
+    let reviewedById = null;
+    try {
+      const { data } = await supabase.auth.getUser();
+      reviewedById = data?.user?.id ?? null;
+    } catch {
+      reviewedById = null;
+    }
+
     const { error } = await supabase
       .from("shared_portal_requests")
       .update({
-        status: status,
-        reviewed_by: supabase.auth.getUser().then(({ data }) => data?.user?.id ?? null),
+        status,
+        reviewed_by: reviewedById,
         reviewed_at: new Date().toISOString(),
       })
       .eq("id", id);
+
     if (error) {
       toast.error("Could not update request.");
     } else {
