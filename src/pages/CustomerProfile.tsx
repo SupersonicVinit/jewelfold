@@ -151,7 +151,7 @@ export default function CustomerProfile() {
   return <div className="px-[30px] py-[80px] my-[10px] mx-[10px]">
       <h1 className="text-2xl font-bold mb-4">{customer.name}</h1>
       <Tabs defaultValue="info" value={activeTab} onValueChange={setActiveTab} className="mb-4">
-        <TabsList>
+        <TabsList className="mx-0 px-[10px] rounded-none">
           <TabsTrigger value="info">Info</TabsTrigger>
           <TabsTrigger value="sales">Jewellery Sales</TabsTrigger>
           <TabsTrigger value="activity">Activity Logs</TabsTrigger>
