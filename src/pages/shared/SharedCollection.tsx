@@ -1,3 +1,4 @@
+
 import React, { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +13,10 @@ import { Eye, Loader2, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { SharedPortalAccessGate } from "@/components/shared/SharedPortalAccessGate";
 
+// Helper: Validate UUID format (simple check)
+const isValidUUID = (str?: string) =>
+  !!str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
+
 const SharedCollection: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -22,18 +27,35 @@ const SharedCollection: React.FC = () => {
     }
   }, []);
 
+  // If ID is missing or invalid, short-circuit the page and show error UI
+  if (!isValidUUID(id)) {
+    return (
+      <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
+        <div className="text-center py-10">
+          <h2 className="text-2xl font-bold text-destructive mb-4">Invalid Collection Link</h2>
+          <p className="text-muted-foreground mb-6">
+            The link you used is invalid or broken. Please check and try again.
+          </p>
+          <Button onClick={() => navigate('/shared')}>
+            Browse Other Collections
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   // Fetch collection details
   const { data: collection, isLoading: collectionLoading, error: collectionError } = useQuery({
     queryKey: ['shared-collection', id],
     queryFn: () => (id ? getCollectionById(id) : null),
-    enabled: !!id
+    enabled: !!id && isValidUUID(id)
   });
 
   // Fetch product IDs in this collection
   const { data: productIds, isLoading: productIdsLoading } = useQuery({
     queryKey: ['shared-collection-products', id],
     queryFn: () => (id ? getProductsInCollection(id) : []),
-    enabled: !!id
+    enabled: !!id && isValidUUID(id)
   });
 
   // Fetch product details for each product ID
@@ -197,3 +219,4 @@ const SharedCollection: React.FC = () => {
 };
 
 export default SharedCollection;
+
