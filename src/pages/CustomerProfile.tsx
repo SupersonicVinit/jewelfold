@@ -161,7 +161,7 @@ export default function CustomerProfile() {
         <TabsList className="mx-0 px-[10px] rounded-none">
           <TabsTrigger value="info">Info</TabsTrigger>
           <TabsTrigger value="sales">Jewellery Sales</TabsTrigger>
-          <TabsTrigger value="activity">Activity Logs</TabsTrigger>
+          <TabsTrigger value="activity" className="my-0">Activity Logs</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           {selectedSale && <TabsTrigger value="items">Purchased Items</TabsTrigger>}
         </TabsList>
@@ -179,7 +179,7 @@ export default function CustomerProfile() {
         <TabsContent value="sales">
           <Card>
             <CardContent>
-              {sales.length === 0 ? <div>No jewellery sales recorded.</div> : <div className="overflow-x-auto">
+              {sales.length === 0 ? <div className="my-[50px] px-[31px] py-0">No jewellery sales recorded.</div> : <div className="overflow-x-auto">
                   <table className="w-full text-sm mt-2">
                     <thead>
                       <tr>
@@ -227,7 +227,7 @@ export default function CustomerProfile() {
         <TabsContent value="activity">
           <Card>
             <CardContent>
-              {activityLogs.length === 0 ? <div>No activity logs found for this customer.</div> : <ul>
+              {activityLogs.length === 0 ? <div className="px-[50px] py-[50px] my-[50px]">No activity logs found for this customer.</div> : <ul>
                   {activityLogs.map(log => <li key={log.id} className="mb-2">
                       <span className="font-semibold">{log.activity_type}</span>
                       <span className="mx-2 text-xs text-muted-foreground">
@@ -244,8 +244,8 @@ export default function CustomerProfile() {
         <TabsContent value="analytics">
           <Card>
             <CardContent>
-              <div className="mb-2 font-semibold">Products Seen By Customer</div>
-              {analyticsLoading ? <div>Loading…</div> : productViews.length === 0 ? <div className="text-sm text-muted-foreground">No product views found for this customer.</div> : <div className="overflow-x-auto">
+              <div className="mb-2 font-semibold py-[25px]">Products Seen By Customer</div>
+              {analyticsLoading ? <div className="py-0">Loading…</div> : productViews.length === 0 ? <div className="text-sm text-muted-foreground">No product views found for this customer.</div> : <div className="overflow-x-auto">
                   <table className="w-full text-sm mt-2">
                     <thead>
                       <tr>
