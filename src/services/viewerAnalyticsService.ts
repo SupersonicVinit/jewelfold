@@ -1,6 +1,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { startOfDay, format, subDays } from "date-fns";
+import { PRODUCTS_CATEGORY_LABELS } from "@/utils/productAnalytics";
 
 export interface ViewerOverTimeData {
   date: string;
@@ -10,6 +11,11 @@ export interface ViewerOverTimeData {
 export interface NewVsExistingData {
   type: string;
   count: number;
+}
+
+export interface ViewerCategoryData {
+  category: string;
+  viewers: number;
 }
 
 // Get total viewers over time for the last 30 days
@@ -96,4 +102,36 @@ export const getNewVsExistingUsers = async (workspaceId: string): Promise<NewVsE
     { type: 'New Users', count: newUserViews },
     { type: 'Existing Users', count: existingUserViews }
   ];
+};
+
+// Get viewer data by product category
+export const getViewersByCategory = async (workspaceId: string): Promise<ViewerCategoryData[]> => {
+  const { data, error } = await supabase
+    .from('customer_product_views')
+    .select(`
+      viewed_at,
+      products!inner(category)
+    `)
+    .eq('workspace_id', workspaceId);
+
+  if (error) {
+    console.error('Error fetching viewers by category:', error);
+    return [];
+  }
+
+  if (!data) return [];
+
+  // Count viewers by category
+  const viewersByCategory: Record<string, number> = {};
+  
+  data.forEach(view => {
+    const category = view.products?.category || 'other';
+    viewersByCategory[category] = (viewersByCategory[category] || 0) + 1;
+  });
+
+  // Convert to array with proper labels
+  return Object.entries(viewersByCategory).map(([key, value]) => ({
+    category: PRODUCTS_CATEGORY_LABELS[key] || key,
+    viewers: value
+  }));
 };

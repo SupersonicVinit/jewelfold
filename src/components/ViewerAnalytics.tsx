@@ -2,8 +2,9 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { getViewersOverTime, getNewVsExistingUsers } from "@/services/viewerAnalyticsService";
+import { getViewersOverTime, getNewVsExistingUsers, getViewersByCategory } from "@/services/viewerAnalyticsService";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from "recharts";
+import ViewerCategoryChart from "./analytics/ViewerCategoryChart";
 
 const ViewerAnalytics = () => {
   const { currentWorkspace } = useWorkspace();
@@ -20,9 +21,15 @@ const ViewerAnalytics = () => {
     enabled: !!currentWorkspace
   });
 
+  const { data: viewersByCategory = [], isLoading: loadingViewersByCategory } = useQuery({
+    queryKey: ['viewers-by-category', currentWorkspace?.id],
+    queryFn: () => currentWorkspace ? getViewersByCategory(currentWorkspace.id) : Promise.resolve([]),
+    enabled: !!currentWorkspace
+  });
+
   const COLORS = ['#be9b52', '#1a237e'];
 
-  if (loadingOverTime || loadingNewVsExisting) {
+  if (loadingOverTime || loadingNewVsExisting || loadingViewersByCategory) {
     return (
       <div className="text-muted-foreground py-8">Loading viewer analytics...</div>
     );
@@ -79,6 +86,9 @@ const ViewerAnalytics = () => {
           </ResponsiveContainer>
         </div>
       </div>
+
+      {/* Viewers by Category */}
+      <ViewerCategoryChart data={viewersByCategory} />
     </div>
   );
 };
