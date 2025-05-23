@@ -9,7 +9,7 @@ import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Eye, Loader2, ArrowLeft } from 'lucide-react';
+import { Eye, Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { SharedPortalAccessGate } from "@/components/shared/SharedPortalAccessGate";
 
@@ -47,8 +47,22 @@ const SharedCollection: React.FC = () => {
   // Fetch collection details
   const { data: collection, isLoading: collectionLoading, error: collectionError } = useQuery({
     queryKey: ['shared-collection', id],
-    queryFn: () => (id ? getCollectionById(id) : null),
-    enabled: !!id && isValidUUID(id)
+    queryFn: async () => {
+      if (!id) return null;
+      try {
+        const result = await getCollectionById(id);
+        console.log(
+          "[SharedCollection] getCollectionById result for id:", id,
+          "shared_workspace:", SHARED_WORKSPACE_ID,
+          result
+        );
+        return result;
+      } catch (err) {
+        console.error("[SharedCollection] Error in getCollectionById", err);
+        throw err;
+      }
+    },
+    enabled: !!id && isValidUUID(id),
   });
 
   // Fetch product IDs in this collection
@@ -102,6 +116,42 @@ const SharedCollection: React.FC = () => {
   }
 
   if (collectionError || !collection) {
+    // Specific logging for debugging!
+    console.error("[SharedCollection] Collection fetch failed.", {
+      id,
+      collection,
+      error: collectionError,
+      workspaceId: SHARED_WORKSPACE_ID,
+    });
+
+    let secondaryMessage = null;
+    if (collectionError) {
+      secondaryMessage = (
+        <div className="my-3 flex items-center justify-center text-destructive gap-2">
+          <AlertCircle className="w-5 h-5" />
+          <span>An error occurred loading the collection, please try again.</span>
+        </div>
+      );
+    } else if (!collection) {
+      secondaryMessage = (
+        <div className="my-3 flex flex-col items-center space-y-2">
+          <AlertCircle className="text-muted-foreground w-6 h-6" />
+          <span>
+            We couldn't locate this collection.<br />
+            <span className="text-xs text-muted-foreground break-all">
+              ID: {id}
+            </span>
+            <br/>
+            It may not exist, be in the wrong workspace, or a permission issue.<br />
+            <span className="text-xs">
+              Please check if the collection is associated with the shared workspace.<br />
+              (If this problem persists, contact support.)
+            </span>
+          </span>
+        </div>
+      );
+    }
+
     return (
       <div className="max-w-6xl mx-auto py-8 px-4 md:px-6">
         <div className="text-center py-10">
@@ -109,6 +159,7 @@ const SharedCollection: React.FC = () => {
           <p className="text-muted-foreground mb-6">
             The collection you're looking for doesn't exist or is no longer available.
           </p>
+          {secondaryMessage}
           <Button onClick={() => navigate('/shared')}>
             Browse Other Collections
           </Button>
@@ -219,4 +270,3 @@ const SharedCollection: React.FC = () => {
 };
 
 export default SharedCollection;
-
