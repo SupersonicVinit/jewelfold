@@ -1,73 +1,36 @@
-# Welcome to your Lovable project
+# Jewelfold
 
-## Project info
+Jewelfold is a catalogue and sales tool for jewellery businesses. A jeweller keeps every piece in one place, shares a protected catalogue with buyers, and turns buyer interest into quotation requests and customer records.
 
-**URL**: https://lovable.dev/projects/a3b65d07-7da8-4d21-94ad-88a227e50dca
+## What it does
 
-## How can I edit this code?
+**For the jeweller (dashboard)**
+- **Products:** add and edit pieces with images, files, gemstone details and certificates.
+- **Collections:** group products into collections to share or present.
+- **Customers:** a simple customer list and profile, with activity, product views and purchases.
+- **Quotations:** see and manage quotation requests that buyers send from the catalogue.
+- **Analytics:** see who viewed what in the shared catalogue.
+- **Workspaces:** run more than one business or team from one account, with members and settings.
 
-There are several ways of editing your application.
+**For the buyer (shared portal)**
+- A public catalogue of products and collections, with watermarked images.
+- Private catalogues ask for access first, and the jeweller approves or rejects each request.
+- Buyers can request a quotation on any piece.
 
-**Use Lovable**
+## Why it exists
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/a3b65d07-7da8-4d21-94ad-88a227e50dca) and start prompting.
+Jewellers often share designs over WhatsApp and PDFs, lose track of who saw what, and re-type the same product details again and again. Jewelfold gives them one catalogue they control, safe sharing, and a clear trail from "viewed" to "asked for a quote" to "customer".
 
-Changes made via Lovable will be committed automatically to this repo.
+## Built with
 
-**Use your preferred IDE**
+- React, TypeScript, Vite, Tailwind CSS and shadcn/ui
+- Supabase for auth, Postgres, storage and row-level security
+- Built with AI-assisted tools (Lovable)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Run it locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
+cp .env.example .env   # add your own Supabase URL and anon key
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/a3b65d07-7da8-4d21-94ad-88a227e50dca) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes it is!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
