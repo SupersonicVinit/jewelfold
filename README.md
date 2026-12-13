@@ -19,7 +19,7 @@ Jewelfold is a catalogue and sales tool for jewellery businesses. A jeweller kee
 
 ## Why it exists
 
-Jewellers often share designs over WhatsApp and PDFs, lose track of who saw what, and re-type the same product details again and again. Jewelfold gives them one catalogue they control, safe sharing, and a clear trail from "viewed" to "asked for a quote" to "customer".
+Jewelfold gives a jewellery business one catalogue it controls, safe sharing with buyers, and a clear trail from "viewed" to "asked for a quote" to "customer".
 
 ## Built with
 
